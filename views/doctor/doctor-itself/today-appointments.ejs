@@ -1,0 +1,190 @@
+<%- include('../doctorlayouts/head') %>
+
+<style>
+  .appointments-section {
+    background-color: #f5faff;
+    min-height: 100vh;
+    padding: 40px 20px;
+    border-radius: 40px;
+  }
+
+  .appointments-card {
+    background: #ffffff;
+    padding: 30px;
+    border-radius: 16px;
+    box-shadow: 0 4px 16px rgba(0, 188, 212, 0.1);
+    margin-bottom: 20px;
+  }
+
+  .appointments-title {
+    font-size: 30px;
+    font-weight: 700;
+    color: #007c91;
+    margin-bottom: 20px;
+  }
+
+  table {
+    width: 100%;
+  }
+
+  th {
+    background-color: #00bcd4;
+    color: #fff;
+    text-align: left;
+    padding: 12px;
+  }
+
+  td {
+    padding: 12px;
+    border-bottom: 1px solid #e0f7fa;
+    cursor: pointer;
+  }
+
+  .status-pill {
+    display: inline-block;
+    padding: 5px 10px;
+    border-radius: 20px;
+    font-weight: 600;
+    font-size: 14px;
+  }
+
+  .status-pending { background-color: #ffc107; color: #000; }
+  .status-confirmed { background-color: #17a2b8; color: #fff; }
+  .status-completed { background-color: #28a745; color: #fff; }
+  .status-cancelled { background-color: #dc3545; color: #fff; }
+
+  tr:hover { background-color: #e0f7fa; }
+</style>
+
+<body>
+<%- include('../doctorlayouts/navbar') %>
+
+<div class="container-fluid appointments-section">
+  <div class="row g-0 d-flex" style="min-height: 100vh;">
+
+    <!-- Sidebar Desktop -->
+    <nav class="col-md-3 d-none d-md-block bg-info text-white p-4"
+         style="border-top-left-radius:20px; border-top-right-radius:20px; min-height:100vh;">
+      <h4 class="fw-bold mb-4">Doctors Menu</h4>
+      <ul class="list-unstyled fs-5">
+        <li class="mb-3"><a href="/doctor/all-doctors" class="text-white text-decoration-none">All Doctors</a></li>
+        <li class="mb-3"><a href="/doctor/availability-create" class="text-white text-decoration-none">Availability Create</a></li>
+        <li class="mb-3"><a href="/doctor/availability-list" class="text-white text-decoration-none">My Availabilities</a></li>
+        <li class="mb-3"><a href="/doctor/appointments/all" class="text-white text-decoration-none">Appointments</a></li>
+        <li class="mb-3"><a href="/doctor/appointments/today" class="text-white fw-bold text-decoration-underline">Today's Appointments</a></li>
+      </ul>
+    </nav>
+
+    <!-- Mobile Sidebar Toggle -->
+    <div class="d-md-none p-3">
+      <button class="btn btn-info w-100" onclick="toggleMobileTopMenu()">☰ Doctors Menu</button>
+    </div>
+
+    <!-- Mobile Sidebar -->
+    <div id="mobileTopMenu" class="d-none position-fixed top-0 start-0 w-100 bg-info text-white p-4"
+         style="z-index:1050; border-bottom-left-radius:20px; border-bottom-right-radius:20px;">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h5 class="mb-0">Doctors Menu</h5>
+        <button class="btn btn-sm btn-light" onclick="toggleMobileTopMenu()">×</button>
+      </div>
+      <ul class="list-unstyled fs-5">
+        <li class="mb-3"><a href="/doctor/all-doctors" class="text-white text-decoration-none">All Doctors</a></li>
+        <li class="mb-3"><a href="/doctor/availability-create" class="text-white text-decoration-none">Availability Create</a></li>
+        <li class="mb-3"><a href="/doctor/availability-list" class="text-white text-decoration-none">My Availabilities</a></li>
+        <li class="mb-3"><a href="/doctor/appointments/all" class="text-white text-decoration-none">Appointments</a></li>
+        <li class="mb-3"><a href="/doctor/appointments/today" class="text-white fw-bold text-decoration-underline">Today's Appointments</a></li>
+      </ul>
+    </div>
+
+    <!-- Main Content -->
+    <main class="col-md-9 ps-md-4">
+      <div class="appointments-card">
+        <h2 class="appointments-title">Today's <span style="color:#00bcd4">Appointments</span></h2>
+
+        <% if (success && success.length) { %>
+          <div class="alert alert-success"><%= success[0] %></div>
+        <% } %>
+        <% if (error && error.length) { %>
+          <div class="alert alert-danger"><%= error[0] %></div>
+        <% } %>
+
+        <% if (appointments.length === 0) { %>
+          <p>No appointments for today.</p>
+        <% } else { %>
+          <div class="table-responsive">
+            <table>
+              <thead>
+                <tr>
+                  <th>Patient Name</th>
+                  <th>Email</th>
+                  <th>Phone</th>
+                  <th>Gender</th>
+                  <th>Age</th>
+                  <th>Date</th>
+                  <th>Time</th>
+                  <th>Reason</th>
+                  <th>Booked On</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody>
+                <% appointments.forEach((app, index) => { %>
+                  <tr data-bs-toggle="modal" data-bs-target="#detailModal<%= index %>">
+                    <td><%= app.patient.name %></td>
+                    <td><%= app.patient.email %></td>
+                    <td><%= app.patient.phone %></td>
+                    <td><%= app.patient.gender %></td>
+                    <td><%= app.patient.age %></td>
+                    <td><%= new Date(app.date).toLocaleDateString() %></td>
+                    <td><%= app.timeSlot || app.time %></td>
+                    <td><%= app.reason || '—' %></td>
+                    <td><%= new Date(app.createdAt).toLocaleString() %></td>
+                    <td><span class="status-pill status-<%= app.status %>"><%= app.status %></span></td>
+                  </tr>
+
+                  <!-- Modal for each appointment -->
+                  <div class="modal fade" id="detailModal<%= index %>" tabindex="-1" aria-labelledby="detailModalLabel<%= index %>" aria-hidden="true">
+                    <div class="modal-dialog modal-lg modal-dialog-centered">
+                      <div class="modal-content">
+                        <div class="modal-header">
+                          <h5 class="modal-title">Patient Details</h5>
+                          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                        </div>
+                        <div class="modal-body">
+                          <p><strong>Name:</strong> <%= app.patient.name %></p>
+                          <p><strong>Email:</strong> <%= app.patient.email %></p>
+                          <p><strong>Phone:</strong> <%= app.patient.phone %></p>
+                          <p><strong>Gender:</strong> <%= app.patient.gender %></p>
+                          <p><strong>Age:</strong> <%= app.patient.age %></p>
+                          <p><strong>Reason:</strong> <%= app.reason || 'N/A' %></p>
+                          <p><strong>Date:</strong> <%= new Date(app.date).toLocaleDateString() %></p>
+                          <p><strong>Time:</strong> <%= app.timeSlot || app.time %></p>
+                          <p><strong>Status:</strong> <%= app.status %></p>
+                          <hr />
+                        </div>
+                        <div class="modal-footer">
+                          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                <% }); %>
+              </tbody>
+            </table>
+          </div>
+        <% } %>
+      </div>
+    </main>
+  </div>
+</div>
+
+<%- include('../doctorlayouts/footer') %>
+
+<script>
+  function toggleMobileTopMenu() {
+    const menu = document.getElementById('mobileTopMenu');
+    menu.classList.toggle('d-none');
+    document.body.style.overflow = menu.classList.contains('d-none') ? 'auto' : 'hidden';
+  }
+</script>
+</body>

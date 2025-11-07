@@ -1,0 +1,180 @@
+<%- include('../layouts/head') %>
+
+<style>
+  .appointment-section {
+    background-color: #f5faff;
+    min-height: 100vh;
+    padding: 40px 20px;
+    border-radius: 40px;
+  }
+
+  .appointment-card {
+    border: 1px solid #e0f7fa;
+    border-radius: 1rem;
+    background-color: #ffffff;
+    padding: 30px;
+    box-shadow: 0 4px 16px rgba(0, 188, 212, 0.1);
+  }
+
+  .appointment-title {
+    font-size: 32px;
+    font-weight: bold;
+    color: #007c91;
+  }
+
+  .form-label {
+    font-weight: 500;
+    color: #007c91;
+  }
+
+  .form-control {
+    border-radius: 0.5rem;
+  }
+
+  .btn-theme {
+    background-color: #00bcd4;
+    color: white;
+    font-weight: 600;
+    padding: 10px 24px;
+    border-radius: 0.5rem;
+  }
+
+  .btn-theme:hover {
+    background-color: #0097a7;
+  }
+
+  .section-subheading {
+    font-weight: 600;
+    font-size: 18px;
+    margin-bottom: 8px;
+    color: #007c91;
+  }
+</style>
+
+<body>
+  <%- include('../layouts/navbar') %>
+
+  <div class="container-fluid appointment-section">
+   <div class="row g-0 d-flex" style="min-height: 100vh;">
+
+
+      <!-- Sidebar -->
+   <!-- DESKTOP SIDEBAR -->
+<nav
+  class="col-md-3 d-none d-md-block bg-info text-white p-4"
+  style="border-top-left-radius: 20px; border-top-right-radius: 20px; min-height: 100vh;">
+  <h4 class="fw-bold mb-4">Doctors Menu</h4>
+  <ul class="list-unstyled fs-5">
+    <li class="mb-3"><a href="/patient/doctors" class="text-white text-decoration-none">All Doctors</a></li>
+    <li class="mb-3"><a href="/patient/doctors/available" class="text-white text-decoration-none">Available Doctors</a></li>
+     <li><a href="/patient/appointments/all" class="text-white">Appointments</a>
+  </ul>
+</nav>
+
+
+      <!-- Mobile Sidebar Toggle -->
+<!-- MOBILE TOGGLE BUTTON -->
+<div class="d-md-none p-3">
+  <button class="btn btn-info w-100" onclick="toggleMobileTopMenu()">
+    ☰ Doctors Menu
+  </button>
+</div>
+
+<!-- MOBILE DROPDOWN MENU PANEL -->
+<div id="mobileTopMenu" class="d-none position-fixed top-0 start-0 w-100 bg-info text-white p-4"
+     style="z-index: 1050; border-bottom-left-radius: 20px; border-bottom-right-radius: 20px;">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h5 class="mb-0">Doctors Menu</h5>
+    <button class="btn btn-sm btn-light" onclick="toggleMobileTopMenu()">×</button>
+  </div>
+  <ul class="list-unstyled fs-5">
+    <li class="mb-2"><a href="/patient/doctors" class="text-white text-decoration-none">All Doctors</a></li>
+    <li class="mb-2"><a href="/patient/doctors/available" class="text-white text-decoration-none">Available Doctors</a></li>
+    <li><a href="/patient/appointments" class="text-white text-decoration-none">Book Appointments</a></li>
+  </ul>
+</div>
+
+
+      <!-- Main Content -->
+    <main class="col-md-9 ps-md-4">
+
+        <div class="appointment-card">
+          <h2 class="appointment-title mb-4">Book <span style="color: #00bcd4;">Appointment</span></h2>
+
+          <!-- Doctor Info -->
+          <div class="row mb-4">
+            <div class="col-md-6">
+              <p><strong>Doctor:</strong> Dr. <%= availability.doctor.name %></p>
+              <p><strong>Specialization:</strong> <%= Array.isArray(availability.doctor.specialization) ? availability.doctor.specialization.join(', ') : availability.doctor.specialization %></p>
+              <p><strong>Location:</strong> <%= availability.location %></p>
+              <p><strong>Day:</strong> <%= availability.day %></p>
+            </div>
+            <div class="col-md-6">
+              <p class="section-subheading">Available Sessions:</p>
+              <% availability.sessions.forEach(sess => { %>
+                <span class="badge bg-info text-dark me-2 mb-2"><%= sess.tag %>: <%= sess.times.join(', ') %></span>
+              <% }) %>
+            </div>
+          </div>
+
+          <!-- Appointment Form -->
+          <form action="/patient/appointments/<%= availability._id %>" method="POST">
+            <div class="row">
+              <div class="col-md-6 mb-3">
+                <label class="form-label">Patient Name</label>
+                <input type="text" class="form-control" name="patientName" value="<%= user?.name %>" required />
+              </div>
+              <div class="col-md-6 mb-3">
+                <label class="form-label">Phone Number</label>
+                <input type="text" class="form-control" name="phone" value="<%= user?.phone %>" required />
+
+
+              </div>
+              <div class="col-md-6 mb-3">
+                <label class="form-label">Choose Date</label>
+                <input type="date" class="form-control" name="date" required />
+              </div>
+              <div class="col-md-6 mb-3">
+                <label class="form-label">Select Time Slot</label>
+                <select name="timeslot" class="form-control" required>
+                  <option disabled selected>Select a time</option>
+                  <% availability.sessions.forEach(sess => {
+                    sess.times.forEach(time => { %>
+                    <option value="<%= time %>"><%= sess.tag %> - <%= time %></option>
+                  <% }) }) %>
+                </select>
+              </div>
+              <div class="col-md-12 mb-4">
+                <label class="form-label">Reason for Visit</label>
+                <textarea class="form-control" name="reason" rows="3" placeholder="Describe your issue" required></textarea>
+              </div>
+              <div class="col-md-12 text-center">
+                <button type="submit" class="btn btn-theme">Confirm Appointment</button>
+              </div>
+            </div>
+          </form>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <%- include('../layouts/footer') %>
+
+<script>
+  function toggleMobileTopMenu() {
+    const menu = document.getElementById("mobileTopMenu");
+    const isVisible = !menu.classList.contains("d-none");
+
+    if (isVisible) {
+      menu.classList.add("d-none");
+      document.body.style.overflow = "auto"; // Enable background scroll
+    } else {
+      menu.classList.remove("d-none");
+      document.body.style.overflow = "hidden"; // Disable background scroll
+    }
+  }
+</script>
+
+
+
+</body>

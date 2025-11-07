@@ -1,0 +1,79 @@
+<%- include('./partials/header', { title: 'Doctor Availability' }) %>
+
+<div class="d-flex" style="height: 100vh;">
+  <%- include('./partials/sidebar', {
+      userType: 'admin',
+      user: user,
+      currentPage: '/admin/doctors/availability',
+      sidebarItems: [
+        { title: 'Dashboard', href: '/admin/dashboard', icon: 'fas fa-tachometer-alt' },
+        { title: 'Doctors', href: '/admin/doctors', icon: 'fas fa-user-md' },
+        { title: 'Availability', href: '/admin/doctors/availability', icon: 'fas fa-clock' }
+      ]
+  }) %>
+
+  <div class="flex-fill p-4 bg-light overflow-auto">
+    <h3 class="fw-bold text-primary mb-4">Doctor Availability</h3>
+
+    <% if (availabilities.length === 0) { %>
+      <p class="text-muted">No availability records found.</p>
+    <% } else { %>
+      <div class="row">
+        <% availabilities.forEach(item => { %>
+          <div class="col-md-6 col-lg-4 mb-4">
+            <div class="card shadow-sm border-0 h-100">
+              <div class="card-body">
+
+                <!-- Doctor Info -->
+                <h5 class="fw-bold text-primary mb-1">Dr. <%= item.doctor.name %></h5>
+                <p class="mb-1 text-muted"><i class="fas fa-envelope me-1"></i> <%= item.doctor.email %></p>
+                <p class="mb-2 text-muted"><i class="fas fa-stethoscope me-1"></i> <%= item.doctor.specialization?.join(', ') %></p>
+
+                <!-- Availability Info -->
+                <div class="mb-2">
+                  <span class="badge bg-secondary me-2"><i class="fas fa-calendar-alt me-1"></i> <%= item.day %></span>
+                  <span class="badge bg-info text-dark"><i class="fas fa-map-marker-alt me-1"></i> <%= item.location %></span>
+                </div>
+
+                <div class="mb-2">
+                  <strong>Status:</strong>
+                  <% if (item.isavailable) { %>
+                    <span class="badge bg-success"><i class="fas fa-check-circle me-1"></i> Available</span>
+                  <% } else { %>
+                    <span class="badge bg-danger"><i class="fas fa-times-circle me-1"></i> Not Available</span>
+                  <% } %>
+                </div>
+
+                <!-- Sessions -->
+                <% if (Array.isArray(item.sessions)) { %>
+                  <div class="mt-3">
+                    <h6 class="fw-semibold">Sessions:</h6>
+                    <% item.sessions.forEach(session => { %>
+                      <div class="mb-2">
+                        <span class="fw-semibold text-dark d-block mb-1"><i class="fas fa-clock me-1"></i> <%= session.tag %></span>
+                        <% if (Array.isArray(session.times)) { %>
+                          <div class="d-flex flex-wrap gap-2">
+                            <% session.times.forEach(time => { %>
+                              <span class="badge bg-light text-dark border border-secondary px-2 py-1"><%= time %></span>
+                            <% }) %>
+                          </div>
+                        <% } else { %>
+                          <small class="text-muted">No times available.</small>
+                        <% } %>
+                      </div>
+                    <% }) %>
+                  </div>
+                <% } else { %>
+                  <p class="text-muted">No session data.</p>
+                <% } %>
+
+              </div>
+            </div>
+          </div>
+        <% }) %>
+      </div>
+    <% } %>
+  </div>
+</div>
+
+<%- include('./partials/footer') %>

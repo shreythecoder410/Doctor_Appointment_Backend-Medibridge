@@ -1,0 +1,337 @@
+<%- include('./partials/header', { title: 'Admin Dashboard' }) %>
+
+    <div class="d-flex" style="height: 100vh;">
+        <!-- Sidebar -->
+        <%- include('./partials/sidebar', { userType: 'admin' , user: user, currentPage: '/admin/dashboard' ,
+            sidebarItems: [ { title: 'Dashboard' , href: '/admin/dashboard' , icon: 'fas fa-tachometer-alt' }, {
+            title: 'Patients' , href: '/admin/patients' , icon: 'fas fa-users' }, { title: 'Doctors' ,
+            href: '/admin/doctors' , icon: 'fas fa-user-md' }, { title: 'Appointments' ,
+            href: '/admin/appointments' , icon: 'fas fa-calendar' } ] }) %>
+            <!-- Main content -->
+            <div class="flex-fill overflow-auto bg-light">
+                <div class="p-4">
+
+                    <!-- Flash Messages (Auto-hide) -->
+                    <% if (success && success.length> 0) { %>
+                        <div class="alert alert-success alert-dismissible fade show flash-msg" role="alert">
+                            <%= success %>
+                                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                        </div>
+                        <% } %>
+                            <% if (error && error.length> 0) { %>
+                                <div class="alert alert-danger alert-dismissible fade show flash-msg" role="alert">
+                                    <%= error %>
+                                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                                </div>
+                                <% } %>
+
+                                    <!-- Title -->
+                                    <div class="mb-4">
+                                        <h2 class="fw-bold">Admin Dashboard</h2>
+                                        <p class="text-muted">Welcome back! Here's an overview of the system.</p>
+                                    </div>
+
+                                    <!-- Stat Cards -->
+                                    <div class="row mb-4">
+                                        <div class="col-md-3 mb-3">
+                                            <a href="/admin/patients" class="text-decoration-none text-dark">
+                                                <div class="card h-100 shadow-sm">
+                                                    <div class="card-body">
+                                                        <div class="d-flex justify-content-between align-items-center">
+                                                            <div>
+                                                                <p class="text-muted small mb-1">Total Patients</p>
+                                                                <h4 class="mb-0">
+                                                                    <%= totalPatients %>
+                                                                </h4>
+                                                            </div>
+                                                            <i class="fas fa-users text-primary fs-4"></i>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </a>
+                                        </div>
+
+                                        <div class="col-md-3 mb-3">
+                                            <a href="/admin/doctors" class="text-decoration-none text-dark">
+                                                <div class="card h-100 shadow-sm">
+                                                    <div class="card-body">
+                                                        <div class="d-flex justify-content-between align-items-center">
+                                                            <div>
+                                                                <p class="text-muted small mb-1">Total Doctors</p>
+                                                                <h4 class="mb-0">
+                                                                    <%= totalDoctors %>
+                                                                </h4>
+                                                            </div>
+                                                            <i class="fas fa-user-md text-success fs-4"></i>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </a>
+                                        </div>
+
+                                        <div class="col-md-3 mb-3">
+                                            <a href="/admin/appointments/today"
+                                                class="text-decoration-none text-dark">
+                                                <div class="card h-100 shadow-sm">
+                                                    <div class="card-body">
+                                                        <div class="d-flex justify-content-between align-items-center">
+                                                            <div>
+                                                                <p class="text-muted small mb-1">Today's Appointments
+                                                                </p>
+                                                                <h4 class="mb-0">
+                                                                    <%= todayAppointments %>
+                                                                </h4>
+                                                            </div>
+                                                            <i class="fas fa-calendar text-warning fs-4"></i>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </a>
+                                        </div>
+
+                                        <div class="col-md-3 mb-3">
+                                            <a href="/admin/appointments/all"
+                                                class="text-decoration-none text-dark">
+                                                <div class="card h-100 shadow-sm">
+                                                    <div class="card-body">
+                                                        <div class="d-flex justify-content-between align-items-center">
+                                                            <div>
+                                                                <p class="text-muted small mb-1">Pending Appointments
+                                                                </p>
+                                                                <h4 class="mb-0">
+                                                                    <%= pendingAppointments %>
+                                                                </h4>
+                                                            </div>
+                                                            <i class="fas fa-clock text-danger fs-4"></i>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </a>
+                                        </div>
+
+                                        <!-- Active Users Card -->
+                                        <div class="col-md-3 mb-3">
+                                            <div class="card h-100 shadow-sm">
+                                                <div class="card-body">
+                                                    <div class="d-flex justify-content-between align-items-center">
+                                                        <div>
+                                                            <p class="text-muted small mb-1">Active Users</p>
+                                                            <h4 class="mb-0">
+                                                                <%= activeUsers || 0 %>
+                                                            </h4>
+                                                        </div>
+                                                        <i class="fas fa-signal text-info fs-4"></i>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <!-- Pending Doctor Approvals -->
+                                    <div class="card shadow-sm mb-4 border border-light-subtle">
+                                        <div class="card-header bg-white border-bottom-0">
+                                            <h6 class="fw-semibold mb-0 text-secondary">Doctor Approval Requests</h6>
+                                        </div>
+                                        <div class="card-body pt-2">
+                                            <% if (pendingDoctors && pendingDoctors.length> 0) { %>
+                                                <% pendingDoctors.forEach(doc=> { %>
+                                                    <div class="d-flex justify-content-between align-items-center mb-2 px-2 py-2 rounded border border-light-subtle bg-light doctor-row"
+                                                        data-bs-toggle="modal"
+                                                        data-bs-target="#doctorModal<%= doc._id %>"
+                                                        style="cursor: pointer;">
+                                                        <div>
+                                                            <span class="fw-medium">
+                                                                <%= doc.name %>
+                                                            </span><br>
+                                                            <small class="text-muted">
+                                                                <%= doc.email %>
+                                                            </small>
+                                                        </div>
+                                                        <button class="btn btn-sm btn-outline-primary">View</button>
+                                                    </div>
+
+                                                    <!-- Doctor Detail Modal -->
+                                                    <div class="modal fade" id="doctorModal<%= doc._id %>" tabindex="-1"
+                                                        aria-labelledby="modalLabel<%= doc._id %>" aria-hidden="true">
+                                                        <div class="modal-dialog modal-dialog-centered modal-lg">
+                                                            <div class="modal-content">
+                                                                <div class="modal-header">
+                                                                    <h5 class="modal-title"
+                                                                        id="modalLabel<%= doc._id %>">Doctor Details
+                                                                    </h5>
+                                                                    <button type="button" class="btn-close"
+                                                                        data-bs-dismiss="modal"
+                                                                        aria-label="Close"></button>
+                                                                </div>
+                                                                <div class="modal-body row">
+                                                                    <div class="col-md-4">
+                                                                        <% if (doc.profileimage) { %>
+                                                                            <img src="/<%= doc.profileimage %>"
+                                                                                class="img-fluid rounded shadow-sm"
+                                                                                alt="Doctor Image" />
+                                                                            <% } else { %>
+                                                                                <img src="/default-profile.png"
+                                                                                    class="img-fluid rounded shadow-sm"
+                                                                                    alt="Default Image" />
+                                                                                <% } %>
+                                                                    </div>
+                                                                    <div class="col-md-8">
+                                                                        <p><strong>Name:</strong>
+                                                                            <%= doc.name %>
+                                                                        </p>
+                                                                        <p><strong>Email:</strong>
+                                                                            <%= doc.email %>
+                                                                        </p>
+                                                                        <p><strong>Phone:</strong>
+                                                                            <%= doc.phone %>
+                                                                        </p>
+                                                                        <p><strong>Specialization:</strong>
+                                                                            <%= doc.specialization %>
+                                                                        </p>
+                                                                        <p><strong>Degree:</strong>
+                                                                            <%= doc.degree %>
+                                                                        </p>
+                                                                        <p><strong>Experience:</strong>
+                                                                            <%= doc.experience %> years
+                                                                        </p>
+                                                                        <p><strong>City:</strong>
+                                                                            <%= doc.city %>
+                                                                        </p>
+                                                                        <p><strong>Address:</strong>
+                                                                            <%= doc.address %>
+                                                                        </p>
+
+                                                                        <div class="mt-4 d-flex gap-3">
+  <!-- Approve Button -->
+  <form action="/admin/verify-doctor/<%= doc._id %>" method="POST">
+    <button type="submit" class="btn btn-success px-4">
+      <i class="bi bi-check-circle-fill me-1"></i> Approve
+    </button>
+  </form>
+
+  <!-- Reject Button -->
+  <form action="/admin/reject-doctor/<%= doc._id %>" method="POST" onsubmit="return confirm('Are you sure you want to reject this doctor?');">
+    <button type="submit" class="btn btn-outline-danger px-4">
+      <i class="bi bi-x-circle-fill me-1"></i> Reject
+    </button>
+  </form>
+</div>
+
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                    <% }) %>
+                                                        <% } else { %>
+                                                            <div class="text-muted small px-2 py-2">No doctors awaiting
+                                                                approval.</div>
+                                                            <% } %>
+                                        </div>
+                                    </div>
+
+
+                                    <!-- Recent Registered Patients -->
+                                    <div class="card shadow-sm mb-4">
+                                        <div class="card-header bg-white border-bottom-0">
+                                            <h6 class="fw-semibold mb-0 text-secondary">Recent Patients</h6>
+                                        </div>
+                                        <div class="card-body">
+                                            <% if (todayPatients && todayPatients.length> 0) { %>
+
+                                                <div class="table-responsive">
+                                                    <table class="table table-sm">
+                                                        <thead>
+                                                            <tr>
+                                                                <th>Name</th>
+                                                                <th>Email</th>
+                                                                <th>Phone</th>
+                                                                <th>Registered</th>
+                                                            </tr>
+                                                        </thead>
+                                                        <tbody>
+                                                            <% todayPatients.forEach(p=> { %>
+                                                                <tr>
+                                                                    <td>
+                                                                        <%= p.name %>
+                                                                    </td>
+                                                                    <td>
+                                                                        <%= p.email %>
+                                                                    </td>
+                                                                    <td>
+                                                                        <%= p.phone %>
+                                                                    </td>
+                                                                    <td>
+                                                                        <%= new Date(p.createdAt).toLocaleDateString()
+                                                                            %>
+                                                                    </td>
+                                                                </tr>
+                                                                <% }) %>
+                                                        </tbody>
+                                                    </table>
+                                                </div>
+                                                <% } else { %>
+                                                    <p class="text-muted">No new patients today.</p>
+                                                    <% } %>
+                                        </div>
+                                    </div>
+
+                                    <!-- Recent Registered Doctors -->
+                                    <div class="card shadow-sm mb-4">
+                                        <div class="card-header bg-white border-bottom-0">
+                                            <h6 class="fw-semibold mb-0 text-secondary">Recent Doctors</h6>
+                                        </div>
+                                        <div class="card-body">
+                                            <% if (todayDoctors && todayDoctors.length> 0) { %>
+                                                <div class="table-responsive">
+                                                    <table class="table table-sm">
+                                                        <thead>
+                                                            <tr>
+                                                                <th>Name</th>
+                                                                <th>Email</th>
+                                                                <th>Phone</th>
+                                                                <th>Registered</th>
+                                                            </tr>
+                                                        </thead>
+                                                        <tbody>
+                                                            <% todayDoctors.forEach(d=> { %>
+                                                                <tr>
+                                                                    <td>
+                                                                        <%= d.name %>
+                                                                    </td>
+                                                                    <td>
+                                                                        <%= d.email %>
+                                                                    </td>
+                                                                    <td>
+                                                                        <%= d.phone %>
+                                                                    </td>
+                                                                    <td>
+                                                                        <%= new Date(d.createdAt).toLocaleDateString()
+                                                                            %>
+                                                                    </td>
+                                                                </tr>
+                                                                <% }) %>
+                                                        </tbody>
+                                                    </table>
+                                                </div>
+                                                <% } else { %>
+                                                    <p class="text-muted">No new doctors today.</p>
+                                                    <% } %>
+                                        </div>
+                                    </div>
+
+                </div>
+            </div>
+    </div>
+
+    <script>
+        // Auto-hide flash messages after 3 seconds
+        setTimeout(() => {
+            document.querySelectorAll('.flash-msg').forEach(el => {
+                el.classList.remove('show');
+                el.classList.add('fade');
+            });
+        }, 3000);
+    </script>
+
+    <%- include('./partials/footer') %>

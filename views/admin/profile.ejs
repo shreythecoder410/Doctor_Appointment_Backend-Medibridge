@@ -1,0 +1,57 @@
+<%- include('./partials/header', { title: 'Admin Profile' }) %>
+
+<div class="d-flex" style="height: 100vh;">
+  <%- include('./partials/sidebar', {
+    userType: 'admin',
+    user: user,
+    currentPage: '/admin/account',
+    sidebarItems: [
+      { title: 'Dashboard', href: '/admin/dashboard', icon: 'fas fa-tachometer-alt' },
+      { title: 'Patients', href: '/admin/patients', icon: 'fas fa-users' },
+      { title: 'Doctors', href: '/admin/doctors', icon: 'fas fa-user-md' },
+      { title: 'Appointments', icon: 'fas fa-calendar', href: '#', dropdown: true, children: [
+        { title: 'All Appointments', href: '/admin/appointments/all' },
+        { title: "Today's Appointments", href: '/admin/appointments/today' }
+      ]},
+      { title: 'Settings', href: '/admin/settings', icon: 'fas fa-cog' }
+    ]
+  }) %>
+
+  <div class="flex-fill overflow-auto bg-light">
+    <div class="container py-4">
+      <h2 class="fw-bold text-primary mb-4">Admin Profile</h2>
+
+      <% if (success && success.length > 0) { %>
+        <div class="alert alert-success"><%= success %></div>
+      <% } %>
+      <% if (error && error.length > 0) { %>
+        <div class="alert alert-danger"><%= error %></div>
+      <% } %>
+
+      <div class="card shadow-sm">
+        <div class="card-body">
+          <h5 class="card-title mb-3"><i class="fas fa-user-shield me-2"></i>Profile Details</h5>
+          <dl class="row mb-0">
+            <dt class="col-sm-3">Name:</dt>
+            <dd class="col-sm-9"><%= admin.name %></dd>
+
+            <dt class="col-sm-3">Email:</dt>
+            <dd class="col-sm-9"><%= admin.email %></dd>
+
+            <dt class="col-sm-3">Phone:</dt>
+            <dd class="col-sm-9"><%= admin.phone || 'N/A' %></dd>
+
+            <dt class="col-sm-3">Created At:</dt>
+            <dd class="col-sm-9">
+              <%= new Date(admin.createdAt).toLocaleDateString('en-IN', {
+                day: '2-digit', month: 'short', year: 'numeric'
+              }) %>
+            </dd>
+          </dl>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<%- include('./partials/footer') %>

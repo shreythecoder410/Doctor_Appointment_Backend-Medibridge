@@ -1,0 +1,70 @@
+<%- include('./layouts/head') %>
+<body>
+<%- include('./layouts/navbar') %>
+
+<div class="container mt-5">
+  <h3 class="section-heading mb-4">Available Doctors</h3>
+
+  <!-- Filter Section -->
+  <form method="GET" action="/patient/doctors-directory" class="row g-3 mb-4">
+    <div class="col-md-3">
+      <select name="specialization" class="form-control">
+        <option value="">All Specializations</option>
+        <% specializations.forEach(spec => { %>
+          <option value="<%= spec %>" <%= selectedSpecialization === spec ? "selected" : "" %>><%= spec %></option>
+        <% }) %>
+      </select>
+    </div>
+
+    <div class="col-md-3">
+      <select name="city" class="form-control">
+        <option value="">All Locations</option>
+        <% cities.forEach(c => { %>
+          <option value="<%= c %>" <%= selectedCity === c ? "selected" : "" %>><%= c %></option>
+        <% }) %>
+      </select>
+    </div>
+
+    <div class="col-md-3">
+      <input type="date" name="date" class="form-control" value="<%= selectedDate %>">
+    </div>
+
+    <div class="col-md-3">
+      <button class="btn btn-info w-100">Search</button>
+    </div>
+  </form>
+
+  <!-- Doctor Cards -->
+  <div class="row">
+    <% if (doctors.length > 0) { %>
+      <% doctors.forEach(item => { %>
+        <div class="col-md-6 mb-4">
+          <div class="card shadow-sm">
+            <div class="card-body">
+              <h5 class="fw-bold text-primary">Dr. <%= item.doctor.name %></h5>
+              <p class="mb-1"><strong>Specialization:</strong> <%= item.doctor.specialization.join(", ") %></p>
+              <p class="mb-1"><strong>Location:</strong> <%= item.location %> (<%= item.doctor.city %>)</p>
+              <p class="mb-1"><strong>Phone:</strong> <%= item.doctor.phone %></p>
+              <p class="mb-1"><strong>Available on:</strong> <%= item.day %></p>
+              <p class="mb-1"><strong>Sessions:</strong></p>
+              <ul class="mb-2">
+                <% item.sessions.forEach(s => { %>
+                  <li><strong><%= s.tag %>:</strong> <%= s.times.join(", ") %></li>
+                <% }) %>
+              </ul>
+              <span class="badge <%= item.isavailable ? 'bg-success' : 'bg-danger' %>">
+                <%= item.isavailable ? 'Available' : 'Not Available' %>
+              </span>
+            </div>
+          </div>
+        </div>
+      <% }) %>
+    <% } else { %>
+      <div class="col-12 text-center text-muted">
+        <p>No doctors found based on selected filters.</p>
+      </div>
+    <% } %>
+  </div>
+</div>
+
+<%- include('./layouts/footer') %>

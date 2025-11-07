@@ -1,0 +1,109 @@
+<!-- Sidebar -->
+<div class="bg-primary text-white border-end" style="width: 250px;">
+  <div class="p-3 border-bottom border-light">
+    <div class="d-flex align-items-center mb-3">
+      <div class="bg-white rounded-3 d-flex align-items-center justify-content-center"
+        style="width: 40px; height: 40px;">
+        <span class="text-primary fw-bold fs-5">MB</span>
+      </div>
+      <h5 class="ms-2 mb-0 fw-bold text-white">Medibridge</h5>
+    </div>
+
+    <div class="bg-white text-dark rounded-3 p-2 mb-3">
+      <p class="mb-0 fw-medium">Admin</p>
+      <p class="mb-1 text-muted small">
+        <%= user?.email || "admin@email.com" %>
+      </p>
+      <span class="badge bg-primary-subtle text-primary">Admin</span>
+    </div>
+  </div>
+
+  <nav class="p-3">
+    <ul class="list-unstyled">
+
+      <li class="mb-2">
+        <a href="/admin/dashboard" class="text-decoration-none d-flex align-items-center p-2 rounded
+                  <%= currentPage === '/admin/dashboard' ? 'bg-white text-primary fw-bold' : 'text-white' %>">
+          <i class="fas fa-tachometer-alt me-3"></i>Dashboard
+        </a>
+      </li>
+
+      <li class="mb-2">
+        <a href="/admin/patients" class="text-decoration-none d-flex align-items-center p-2 rounded
+                  <%= currentPage === '/admin/patients' ? 'bg-white text-primary fw-bold' : 'text-white' %>">
+          <i class="fas fa-users me-3"></i>Patients
+        </a>
+      </li>
+
+     <li class="mb-2">
+  <div class="dropdown">
+    <a class="text-decoration-none d-flex align-items-center justify-content-between p-2 rounded
+      <%= currentPage.startsWith('/admin/doctors') ? 'bg-white text-primary fw-bold' : 'text-white' %>"
+      data-bs-toggle="collapse" href="#doctorMenu" role="button" aria-expanded="<%= currentPage.startsWith('/admin/doctors') %>" aria-controls="doctorMenu">
+      <span><i class="fas fa-user-md me-3"></i>Doctors</span>
+      <i class="fas fa-chevron-down small ms-auto"></i>
+    </a>
+    <div class="collapse <%= currentPage.startsWith('/admin/doctors') ? 'show' : '' %>" id="doctorMenu">
+      <ul class="list-unstyled ps-4">
+        <li class="py-1">
+          <a href="/admin/doctors" class="text-decoration-none
+            <%= currentPage === '/admin/doctors' ? 'text-primary fw-bold' : 'text-white-50' %>">
+            <i class="fas fa-list me-2"></i>Manage Doctors
+          </a>
+        </li>
+        <li class="py-1">
+          <a href="/admin/doctors/availability" class="text-decoration-none
+            <%= currentPage === '/admin/doctors/availability' ? 'text-primary fw-bold' : 'text-white-50' %>">
+            <i class="fas fa-clock me-2"></i>View Availability
+          </a>
+        </li>
+      </ul>
+    </div>
+  </div>
+</li>
+
+
+      <!-- Appointments Dropdown -->
+      <li class="mb-2">
+        <a class="text-decoration-none d-flex align-items-center justify-between p-2 rounded text-white"
+          data-bs-toggle="collapse" href="#appointmentsMenu" role="button" aria-expanded="false"
+          aria-controls="appointmentsMenu">
+          <i class="fas fa-calendar me-3"></i>
+          <span>Appointments</span>
+          <i class="fas fa-chevron-down ms-auto"></i>
+        </a>
+        <div class="collapse ps-4 mt-1" id="appointmentsMenu">
+          <ul class="list-unstyled">
+            <li class="mb-1">
+              <a href="/admin/appointments/all"
+                class="text-decoration-none d-block p-2 rounded
+                        <%= currentPage === '/admin/appointments/all' ? 'bg-white text-primary fw-bold' : 'text-white' %>">
+                All Appointments
+              </a>
+            </li>
+            <li class="mb-1">
+              <a href="/admin/appointments/today"
+                class="text-decoration-none d-block p-2 rounded
+                        <%= currentPage === '/admin/appointments/today' ? 'bg-white text-primary fw-bold' : 'text-white' %>">
+                Today's Appointments
+              </a>
+            </li>
+          </ul>
+        </div>
+      </li>
+
+      <li class="mb-2">
+        <a href="/admin/account" class="text-decoration-none d-flex align-items-center p-2 rounded text-white">
+          <i class="fas fa-user-circle me-3"></i>Account
+        </a>
+      </li>
+
+      <li>
+        <a href="/admin/logout" class="text-decoration-none d-flex align-items-center p-2 rounded text-white">
+          <i class="fas fa-sign-out-alt me-3"></i>Logout
+        </a>
+      </li>
+
+    </ul>
+  </nav>
+</div>

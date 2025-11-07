@@ -1,0 +1,109 @@
+<%- include('./partials/header', { title: 'Patient Management' }) %>
+
+<div class="d-flex" style="height: 100vh;">
+      <%- include('./partials/sidebar', {
+      userType: 'admin',
+      user: user,
+      currentPage: '/admin/patients',
+      sidebarItems: [
+        { title: 'Dashboard', href: '/admin/dashboard', icon: 'fas fa-tachometer-alt' },
+        { title: 'Patients', href: '/admin/patients', icon: 'fas fa-users' },
+        { title: 'Doctors', href: '/admin/doctors', icon: 'fas fa-user-md' },
+        {
+          title: 'Appointments', icon: 'fas fa-calendar', href: '#',
+          dropdown: true,
+          children: [
+            { title: 'All Appointments', href: '/admin/appointments/all' },
+            { title: "Today's Appointments", href: '/admin/appointments/today' }
+          ]
+        },
+        { title: 'Settings', href: '/admin/settings', icon: 'fas fa-cog' }
+      ]
+  }) %>
+    
+    <div class="flex-fill overflow-auto bg-light">
+        <div class="p-4">
+            <div class="mb-4">
+                <h2 class="fw-bold text-primary">Patient Management</h2>
+                <p class="text-muted">Manage all registered patients in the system</p>
+            </div>
+
+            <div class="card shadow-sm border-0">
+                <div class="card-header bg-white">
+                    <h5 class="card-title mb-0">All Patients</h5>
+                </div>
+
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle mb-0">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Patient</th>
+                                    <th>Email</th>
+                                    <th>Phone</th>
+                                    <th>Last Visit</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <% patients.forEach(patient => { %>
+                                    <tr>
+                                        <td>
+                                            <div class="d-flex align-items-center">
+                                                <% if (patient.image) { %>
+                                                    <img src="/<%= patient.image %>" alt="Profile" class="rounded-circle me-2" style="width: 40px; height: 40px; object-fit: cover;">
+                                                <% } else { %>
+                                                    <div class="bg-primary text-white rounded-circle d-flex align-items-center justify-content-center me-2" style="width: 40px; height: 40px;">
+                                                        <span class="fw-bold"><%= patient.name?.charAt(0) || '' %></span>
+                                                    </div>
+                                                <% } %>
+                                                <div>
+                                                    <strong><%= patient.name %></strong>
+                                                </div>
+                                            </div>
+                                        </td>
+                                        <td><%= patient.email %></td>
+                                        <td><%= patient.phone %></td>
+                                        <td><%= patient.lastVisit || 'N/A' %></td>
+                                        <td>
+                                            <span class="badge bg-<%= patient.status === 'Active' ? 'success' : 'secondary' %>">
+                                                <%= patient.status %>
+                                            </span>
+                                        </td>
+                                        <td>
+                                            <a href="/admin/patients/<%= patient._id %>" class="btn btn-sm btn-outline-primary me-1">
+                                                <i class="fas fa-eye"></i> View
+                                            </a>
+
+                                            <% if (!patient.isDeleted) { %>
+                                                <!-- Show Soft Delete + Hard Delete -->
+                                                <a href="/admin/patients/<%= patient._id %>/soft-delete" class="btn btn-sm btn-warning me-1">
+                                                    <i class="fas fa-minus-circle"></i> Soft Delete
+                                                </a>
+                                                <a href="/admin/patients/<%= patient._id %>/hard-delete" class="btn btn-sm btn-danger" onclick="return confirm('Are you sure you want to permanently delete this patient?');">
+                                                    <i class="fas fa-trash-alt"></i> Hard Delete
+                                                </a>
+                                            <% } else { %>
+                                                <!-- Show Restore + Hard Delete -->
+                                                <a href="/admin/patients/<%= patient._id %>/restore" class="btn btn-sm btn-success me-1">
+                                                    <i class="fas fa-undo-alt"></i> Restore
+                                                </a>
+                                                <a href="/admin/patients/<%= patient._id %>/hard-delete" class="btn btn-sm btn-danger" onclick="return confirm('Are you sure you want to permanently delete this patient?');">
+                                                    <i class="fas fa-trash-alt"></i> Hard Delete
+                                                </a>
+                                            <% } %>
+                                        </td>
+                                    </tr>
+                                <% }); %>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<%- include('./partials/footer') %>

@@ -1,0 +1,110 @@
+<%- include('./partials/header', { title: 'Doctor Details' }) %>
+
+<div class="d-flex" style="height: 100vh;">
+  <%- include('./partials/sidebar', {
+    userType: 'admin',
+    user: user,
+    currentPage: '/admin/doctors',
+    sidebarItems: [
+      { title: 'Dashboard', href: '/admin/dashboard', icon: 'fas fa-tachometer-alt' },
+      { title: 'Patients', href: '/admin/patients', icon: 'fas fa-users' },
+      { title: 'Doctors', href: '/admin/doctors', icon: 'fas fa-user-md' },
+      { title: 'Appointments', href: '/admin/appointments', icon: 'fas fa-calendar' }
+    ]
+  }) %>
+
+  <div class="container py-5 bg-light overflow-auto">
+    <!-- Back Link -->
+    <div class="mb-3">
+      <a href="/admin/doctors" class="text-decoration-none text-primary fw-bold">
+        <i class="fas fa-arrow-left me-1"></i> Back to Doctors
+      </a>
+    </div>
+
+    <!-- Heading -->
+    <h2 class="fw-bold mb-4 text-center text-primary">Doctor Profile</h2>
+
+    <!-- Doctor Card -->
+    <div class="card shadow border-0 p-4">
+      <div class="d-flex flex-column flex-md-row align-items-center mb-4">
+        <!-- Profile Image -->
+        <div class="me-md-4 mb-3 mb-md-0 text-center">
+          <% if (doctor.profileimage) { %>
+            <img src="/<%= doctor.profileimage %>" alt="Profile Image"
+              class="rounded-circle border border-3" style="width: 120px; height: 120px; object-fit: cover;">
+          <% } else { %>
+            <div class="rounded-circle bg-primary text-white d-flex justify-content-center align-items-center"
+              style="width: 120px; height: 120px; font-size: 2rem;">
+              <%= doctor.name?.charAt(0) || 'D' %>
+            </div>
+          <% } %>
+        </div>
+
+        <!-- Info -->
+        <div>
+          <h3 class="fw-bold mb-0">Dr. <%= doctor.name %></h3>
+          <p class="text-secondary mb-2 fs-6"><%= doctor.specialization?.join(', ') || 'N/A' %></p>
+          <span class="badge <%= doctor.isapproved ? 'bg-success' : 'bg-warning text-dark' %> px-3 py-2">
+            <%= doctor.isapproved ? 'Approved' : 'Pending Approval' %>
+          </span>
+        </div>
+      </div>
+
+      <!-- Description -->
+      <div class="mb-4">
+        <p class="text-muted">
+         Dr. <%= doctor.name %> is a highly experienced and compassionate medical professional with a strong background in <%= doctor.specialization?.join(', ') || 'various fields' %>. 
+          Known for delivering personalized care and staying up to date with the latest advancements in the field, 
+          Dr. <%= doctor.name %> has earned the trust of numerous patients through dedication, ethics, and professionalism.
+        </p>
+      </div>
+
+      <!-- Info Table -->
+      <div class="row g-4">
+        <div class="col-md-6">
+          <p><strong>Email:</strong> <span class="text-muted"><%= doctor.email %></span></p>
+          <p><strong>Phone:</strong> <span class="text-muted"><%= doctor.phone %></span></p>
+          <p><strong>City:</strong> <span class="text-muted"><%= doctor.city %></span></p>
+          <p><strong>Address:</strong> <span class="text-muted"><%= doctor.address %></span></p>
+        </div>
+        <div class="col-md-6">
+          <p><strong>Degree:</strong> <span class="text-muted"><%= doctor.degree %></span></p>
+          <p><strong>Experience:</strong> <span class="text-muted"><%= doctor.experience %> years</span></p>
+          <p><strong>Medical Boards:</strong> <span class="text-muted"><%= doctor.board?.join(', ') || 'N/A' %></span></p>
+          <p><strong>Verified:</strong>
+            <span class="<%= doctor.isverified ? 'text-success' : 'text-danger' %> fw-semibold">
+              <%= doctor.isverified ? 'Yes' : 'No' %>
+            </span>
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Reviews Section -->
+    <div class="card mt-4 shadow-sm p-4">
+      <h4 class="fw-bold mb-3 text-primary">Patient Reviews</h4>
+     <% const reviews = [
+  { name: "Amit S.", comment: "Dr. {name} was very patient and understanding. Highly recommend!", rating: 5 },
+  { name: "Sneha R.", comment: "Excellent consultation and great experience.", rating: 4 },
+  { name: "Ravi K.", comment: "Clear communication and very friendly doctor.", rating: 5 }
+]; %>
+
+<% reviews.forEach(review => { %>
+  <div class="border-bottom pb-3 mb-3">
+    <p class="mb-1"><strong><%= review.name %></strong></p>
+    <p class="mb-1 text-muted">
+      <%= review.comment.replace('{name}', doctor.name) %>
+    </p>
+    <p class="text-warning mb-0">
+      <% for (let i = 0; i < review.rating; i++) { %>
+        <i class="fas fa-star"></i>
+      <% } %>
+    </p>
+  </div>
+<% }) %>
+
+    </div>
+  </div>
+</div>
+
+<%- include('./partials/footer') %>

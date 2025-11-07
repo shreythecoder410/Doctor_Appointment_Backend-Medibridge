@@ -1,0 +1,219 @@
+<%- include('../doctorlayouts/head') %>
+
+<style>
+  .availability-section {
+    background-color: #f5faff;
+    min-height: 100vh;
+    padding: 40px 20px;
+    border-radius: 40px;
+  }
+
+  .availability-card {
+    border: 1px solid #e0f7fa;
+    border-radius: 1rem;
+    background-color: #ffffff;
+    padding: 30px;
+    box-shadow: 0 4px 16px rgba(0, 188, 212, 0.1);
+  }
+
+  .availability-title {
+    font-size: 32px;
+    font-weight: bold;
+    color: #007c91;
+  }
+
+  .form-label {
+    font-weight: 500;
+    color: #007c91;
+  }
+
+  .form-control {
+    border-radius: 0.5rem;
+    min-height: 45px;
+    font-size: 15px;
+  }
+
+  .btn-theme {
+    background-color: #00bcd4;
+    color: white;
+    font-weight: 600;
+    padding: 10px 24px;
+    border-radius: 0.5rem;
+  }
+
+  .btn-theme:hover {
+    background-color: #0097a7;
+  }
+
+  .btn-secondary, .btn-danger {
+    font-size: 14px;
+    padding: 6px 14px;
+    border-radius: 6px;
+  }
+
+  .section-subheading {
+    font-weight: 600;
+    font-size: 18px;
+    margin-bottom: 8px;
+    color: #007c91;
+  }
+
+  .alert {
+    border-radius: 10px;
+  }
+</style>
+
+<body>
+<%- include('../doctorlayouts/navbar') %>
+
+<div class="container-fluid availability-section">
+  <div class="row g-0 d-flex" style="min-height: 100vh;">
+
+    <!-- Sidebar -->
+    <nav class="col-md-3 d-none d-md-block bg-info text-white p-4"
+         style="border-top-left-radius: 20px; border-top-right-radius: 20px; min-height: 100vh;">
+      <h4 class="fw-bold mb-4">Doctors Menu</h4>
+      <ul class="list-unstyled fs-5">
+        <li class="mb-3"><a href="/doctor/all-doctors" class="text-white text-decoration-none">All Doctors</a></li>
+          <li class="mb-3"><a href="/doctor/availability-create" class="text-white text-decoration-none">Availability Create</a></li>
+          <li class="mb-3"><a href="/doctor/availability-list" class="text-white text-decoration-none">My Availabilities</a></li>
+          <li class="mb-3"><a href="/doctor/appointments/all" class="text-white text-decoration-none">Appointments</a></li>
+          <li class="mb-3"><a href="/doctor/appointments/todays" class="text-white text-decoration-none">Todays Appointments</a></li>
+      </ul>
+    </nav>
+
+    <!-- Mobile Sidebar Toggle -->
+    <div class="d-md-none p-3">
+      <button class="btn btn-info w-100" onclick="toggleMobileTopMenu()">☰ Doctors Menu</button>
+    </div>
+
+    <!-- Mobile Dropdown Panel -->
+    <div id="mobileTopMenu" class="d-none position-fixed top-0 start-0 w-100 bg-info text-white p-4"
+         style="z-index: 1050; border-bottom-left-radius: 20px; border-bottom-right-radius: 20px;">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h5 class="mb-0">Doctors Menu</h5>
+        <button class="btn btn-sm btn-light" onclick="toggleMobileTopMenu()">×</button>
+      </div>
+      <ul class="list-unstyled fs-5">
+        <li class="mb-3"><a href="/doctor/all-doctors" class="text-white text-decoration-none">All Doctors</a></li>
+          <li class="mb-3"><a href="/doctor/availability-create" class="text-white text-decoration-none">Availability Create</a></li>
+          <li class="mb-3"><a href="/doctor/availability-list" class="text-white text-decoration-none">My Availabilities</a></li>
+          <li class="mb-3"><a href="/doctor/appointments/all" class="text-white text-decoration-none">Appointments</a></li>
+          <li class="mb-3"><a href="/doctor/appointments/todays" class="text-white text-decoration-none">Todays Appointments</a></li>
+      </ul>
+    </div>
+
+    <!-- Main Content -->
+    <main class="col-md-9 ps-md-4">
+      <div class="availability-card">
+        <h2 class="availability-title mb-4">Create <span style="color: #00bcd4;">Availability</span></h2>
+
+        <% if (success && success.length > 0) { %>
+          <div class="alert alert-success"><%= success[0] %></div>
+        <% } %>
+
+        <% if (error && error.length > 0) { %>
+          <div class="alert alert-danger"><%= error[0] %></div>
+        <% } %>
+
+        <form action="/doctor/availability-create" method="POST">
+          <div class="row">
+            <!-- Day -->
+            <div class="col-md-6 mb-3">
+              <label for="day" class="form-label">Select Day</label>
+              <select id="day" name="day" class="form-control" required>
+                <option value="">-- Select Day --</option>
+                <option value="Monday">Monday</option>
+                <option value="Tuesday">Tuesday</option>
+                <option value="Wednesday">Wednesday</option>
+                <option value="Thursday">Thursday</option>
+                <option value="Friday">Friday</option>
+                <option value="Saturday">Saturday</option>
+                <option value="Sunday">Sunday</option>
+              </select>
+            </div>
+
+            <!-- Location -->
+            <div class="col-md-6 mb-3">
+              <label for="location" class="form-label">Clinic/Hospital Location</label>
+              <input type="text" class="form-control" name="location" id="location"
+                     placeholder="e.g., Medico Clinic, Kolkata" required>
+            </div>
+          </div>
+
+          <!-- Session Section -->
+          <div id="sessionContainer">
+            <div class="session-group row mb-3">
+              <div class="col-md-4">
+                <label class="form-label">Session Tag</label>
+                <select class="form-control" name="tags[]">
+                  <option value="Morning">Morning</option>
+                  <option value="Afternoon">Afternoon</option>
+                  <option value="Evening">Evening</option>
+                  <option value="Midnight">Midnight</option>
+                </select>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label">Times <small class="text-muted">(comma separated)</small></label>
+                <input type="text" class="form-control" name="times[]" placeholder="e.g., 10:00,11:00" />
+              </div>
+              <div class="col-md-2 d-flex align-items-end">
+                <button type="button" class="btn btn-danger" disabled>Remove</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="text-end mb-3">
+            <button type="button" class="btn btn-secondary" onclick="addSession()">+ Add Another Session</button>
+          </div>
+
+          <!-- Submit -->
+          <div class="text-center">
+            <button type="submit" class="btn btn-theme">Save Availability</button>
+          </div>
+        </form>
+      </div>
+    </main>
+  </div>
+</div>
+
+<%- include('../doctorlayouts/footer') %>
+
+<script>
+  function toggleMobileTopMenu() {
+    const menu = document.getElementById("mobileTopMenu");
+    menu.classList.toggle("d-none");
+    document.body.style.overflow = menu.classList.contains("d-none") ? "auto" : "hidden";
+  }
+
+  function addSession() {
+    const container = document.getElementById("sessionContainer");
+    const sessionGroup = document.createElement("div");
+    sessionGroup.classList.add("session-group", "row", "mb-3");
+    sessionGroup.innerHTML = `
+      <div class="col-md-4">
+        <select class="form-control" name="tags[]">
+          <option value="Morning">Morning</option>
+          <option value="Afternoon">Afternoon</option>
+          <option value="Evening">Evening</option>
+          <option value="Midnight">Midnight</option>
+        </select>
+      </div>
+      <div class="col-md-6">
+        <input type="text" class="form-control" name="times[]" placeholder="e.g., 10:00,11:00" />
+      </div>
+      <div class="col-md-2 d-flex align-items-end">
+        <button type="button" class="btn btn-danger" onclick="removeSession(this)">Remove</button>
+      </div>
+    `;
+    container.appendChild(sessionGroup);
+  }
+
+  function removeSession(button) {
+    const sessions = document.querySelectorAll('#sessionContainer .session-group');
+    if (sessions.length > 1) {
+      button.closest(".session-group").remove();
+    }
+  }
+</script>
+</body>

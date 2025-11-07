@@ -1,0 +1,165 @@
+<style>
+  .doctor-card {
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+  }
+
+  .doctor-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 8px 18px rgba(0, 0, 0, 0.12);
+  }
+
+  .card-footer .btn {
+     min-width: 160px;
+    justify-content: center;
+  }
+
+  .btn-primary {
+    background-color: #0d6efd;
+    border: none;
+  }
+
+  .btn-info {
+    background-color: #0dcaf0;
+    border: none;
+  }
+
+  .btn-success {
+    background-color: #198754;
+    border: none;
+  }
+
+  .btn-warning {
+    background-color: #ffc107;
+    border: none;
+  }
+
+  .btn-danger {
+    background-color: #dc3545;
+    border: none;
+  }
+
+  .btn:hover {
+    opacity: 0.92;
+  }
+</style>
+
+
+
+<%- include('./partials/header', { title: 'Doctor Management' }) %>
+
+  <div class="d-flex" style="height: 100vh;">
+    <%- include('./partials/sidebar', { userType: 'admin' , user: user, currentPage: '/admin/doctors' , sidebarItems: [
+      { title: 'Dashboard' , href: '/admin/dashboard' , icon: 'fas fa-tachometer-alt' }, { title: 'Patients' ,
+      href: '/admin/patients' , icon: 'fas fa-users' }, { title: 'Doctors' , href: '/admin/doctors' ,
+      icon: 'fas fa-user-md' }, { title: 'Appointments' , icon: 'fas fa-calendar' , href: '#' , dropdown: true,
+      children: [ { title: 'All Appointments' , href: '/admin/appointments/all' }, { title: "Today's Appointments" ,
+      href: '/admin/appointments/today' } ] } ] }) %>
+
+
+      <div class="flex-fill overflow-auto bg-light">
+        <div class="p-4">
+          <div class="mb-4">
+            <h2 class="fw-bold mb-2 text-primary">Doctor Management</h2>
+            <p class="text-muted mb-4">Manage all doctors in the system</p>
+          </div>
+
+          <div class="row">
+            <% doctors.forEach(doctor=> { %>
+              <div class="col-sm-6 col-lg-4 mb-4">
+                <div class="card h-100 border-0 shadow-sm doctor-card">
+                  <div class="card-body text-center">
+
+                    <!-- Profile Image -->
+                    <% if (doctor.profileimage) { %>
+                      <img src="/<%= doctor.profileimage %>" alt="Profile" class="rounded-circle shadow mb-3"
+                        style="width: 80px; height: 80px; object-fit: cover; border: 3px solid #0d6efd;">
+                      <% } else { %>
+                        <div
+                          class="bg-primary text-white rounded-circle d-flex justify-content-center align-items-center mx-auto mb-3 shadow"
+                          style="width: 80px; height: 80px; font-size: 1.8rem;">
+                          <%= doctor.name?.charAt(0) || '' %>
+                        </div>
+                        <% } %>
+
+                          <!-- Name & Specialization -->
+                          <h5 class="fw-bold text-dark mb-1">Dr. <%= doctor.name %>
+                          </h5>
+                          <p class="text-muted mb-2">
+                            <i class="fas fa-stethoscope me-1 text-primary"></i>
+                            <%= Array.isArray(doctor.specialization) ? doctor.specialization.join(', ') : doctor.specialization %>
+      </p>
+
+      <!-- Contact -->
+      <p class="small text-muted mb-2">
+        <i class="fas fa-envelope me-1"></i> <%= doctor.email %><br>
+        <i class="fas fa-phone me-1"></i> <%= doctor.phone %>
+      </p>
+
+      <!-- Experience & Rating -->
+      <p class="small text-muted mb-1">
+        <i class="fas fa-briefcase me-1 text-dark"></i> <%= doctor.experience || 0 %> yrs experience
+      </p>
+      <p class="text-warning">
+        <% const rating = 4 + Math.floor(Math.random() * 2); %>
+        <% for (let i = 0; i < rating; i++) { %>
+          <i class="fas fa-star"></i>
+        <% } %>
+        <% for (let i = 0; i < (5 - rating); i++) { %>
+          <i class="far fa-star"></i>
+        <% } %>
+      </p>
+    </div>
+
+    <!-- Action Buttons -->
+ <div class="card-footer bg-white border-0 px-3 pb-3">
+  <div class="d-flex flex-wrap justify-content-center gap-2">
+
+    <!-- View Profile -->
+    <a href="/admin/doctors/<%= doctor._id %>" class="btn btn-sm btn-primary d-flex align-items-center gap-2">
+      <i class="fas fa-user-md"></i> View Profile
+    </a>
+
+    <!-- View Appointments -->
+    <a href="/admin/doctors/<%= doctor._id %>/appointments" class="btn btn-sm btn-info text-white d-flex align-items-center gap-2">
+      <i class="fas fa-calendar-alt"></i> View Appointments
+    </a>
+  </div>
+
+  <div class="d-flex flex-wrap justify-content-center gap-2 mt-2">
+
+    <!-- Soft Delete / Restore -->
+    <% if (doctor.isDeleted) { %>
+      <form action="/admin/doctors/<%= doctor._id %>/restore" method="POST" onsubmit="return confirm('Restore this doctor?');">
+        <button type="submit" class="btn btn-sm btn-success d-flex align-items-center gap-2">
+          <i class="fas fa-undo"></i> Restore
+        </button>
+      </form>
+    <% } else { %>
+      <form action="/admin/doctors/<%= doctor._id %>/soft-delete" method="POST" onsubmit="return confirm('Soft delete this doctor?');">
+        <button type="submit" class="btn btn-sm btn-warning text-dark d-flex align-items-center gap-2">
+          <i class="fas fa-user-slash"></i> Soft Delete
+        </button>
+      </form>
+    <% } %>
+
+    <!-- Hard Delete -->
+    <form action="/admin/doctors/<%= doctor._id %>/hard-delete" method="POST" onsubmit="return confirm('This will permanently delete the doctor. Proceed?');">
+      <button type="submit" class="btn btn-sm btn-danger d-flex align-items-center gap-2">
+        <i class="fas fa-trash-alt"></i> Hard Delete
+      </button>
+    </form>
+  </div>
+</div>
+
+
+
+              </div>
+          </div>
+
+          <% }) %>
+        </div>
+      </div>
+  </div>
+  </div>
+
+  <%- include('./partials/footer') %>

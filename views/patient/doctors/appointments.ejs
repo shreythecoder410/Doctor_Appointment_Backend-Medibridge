@@ -1,0 +1,145 @@
+<%- include('../layouts/head') %>
+
+<style>
+  .appointment-section {
+    background-color: #f5faff;
+    min-height: 100vh;
+    padding: 40px 20px;
+    border-radius: 40px;
+  }
+
+  .appointment-card {
+    border: 1px solid #e0f7fa;
+    border-radius: 1rem;
+    background-color: #ffffff;
+    padding: 30px;
+    box-shadow: 0 4px 16px rgba(0, 188, 212, 0.1);
+  }
+
+  .appointment-title {
+    font-size: 32px;
+    font-weight: bold;
+    color: #007c91;
+  }
+
+  .btn-theme {
+    background-color: #00bcd4;
+    color: white;
+    font-weight: 600;
+    padding: 10px 24px;
+    border-radius: 0.5rem;
+  }
+
+  .btn-theme:hover {
+    background-color: #0097a7;
+  }
+
+  @media (max-width: 767px) {
+    #mobileTopMenu {
+      z-index: 1050;
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      border-bottom-left-radius: 20px;
+      border-bottom-right-radius: 20px;
+    }
+  }
+</style>
+
+<body>
+  <%- include('../layouts/navbar') %>
+
+  
+  <div class="container-fluid appointment-section">
+    <!-- Mobile Sidebar Button -->
+    <div class="d-md-none mb-3">
+      <button class="btn btn-info w-100" onclick="toggleMobileTopMenu()">☰ Doctors Menu</button>
+    </div>
+
+    <!-- Mobile Sidebar -->
+    <div id="mobileTopMenu" class="d-none bg-info text-white p-4">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h5 class="mb-0">Doctors Menu</h5>
+        <button class="btn btn-sm btn-light" onclick="toggleMobileTopMenu()">×</button>
+      </div>
+      <ul class="list-unstyled fs-5">
+        <li class="mb-2"><a href="/patient/doctors" class="text-white text-decoration-none">All Doctors</a></li>
+        <li class="mb-2"><a href="/patient/doctors/available" class="text-white text-decoration-none">Available Doctors</a></li>
+        <li><a href="/patient/appointments/all" class="text-white text-decoration-none">Appointments</a></li>
+      </ul>
+    </div>
+
+    <div class="row g-0">
+      <!-- Sidebar -->
+      <nav class="col-md-3 d-none d-md-block bg-info text-white p-4"
+        style="border-top-left-radius: 20px; border-top-right-radius: 20px; min-height: 100vh;">
+        <h4 class="fw-bold mb-4">Doctors Menu</h4>
+        <ul class="list-unstyled fs-5">
+          <li class="mb-3"><a href="/patient/doctors" class="text-white text-decoration-none">All Doctors</a></li>
+          <li class="mb-3"><a href="/patient/doctors/available" class="text-white text-decoration-none">Available Doctors</a></li>
+          <li><a href="/patient/appointments/all" class="text-white text-decoration-none">Appointments</a></li>
+        </ul>
+      </nav>
+
+      <!-- Main Content -->
+      <main class="col-md-9 ps-md-4">
+        <% if (success && success.length > 0) { %>
+          <div class="alert alert-success alert-dismissible fade show" role="alert">
+            <%= success %>
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+          </div>
+        <% } %>
+
+        <% if (error && error.length > 0) { %>
+          <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            <%= error %>
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+          </div>
+        <% } %>
+
+        <div class="appointment-card ">
+          <h2 class="appointment-title mb-4">My <span style="color: #00bcd4;">Appointments</span></h2>
+
+          <% if (appointments.length === 0) { %>
+            <div class="alert alert-warning">No appointments found.</div>
+          <% } else { %>
+            <% appointments.forEach(appointment => { %>
+              <div class="card mb-3">
+                <div class="card-body">
+                  <h5>Doctor: <%= appointment.doctor.name %></h5>
+                  <p><strong>Date:</strong> <%= appointment.date.toDateString() %></p>
+                  <p><strong>Time:</strong> <%= appointment.timeSlot %></p>
+                  <p><strong>Status:</strong> <%= appointment.status %></p>
+
+                  <% if (appointment.status !== 'cancelled' && appointment.status !== 'completed') { %>
+                    <form action="/patient/appointments/cancel/<%= appointment._id %>" method="POST" style="display:inline;">
+                      <button type="submit" class="btn btn-warning btn-sm">Cancel</button>
+                    </form>
+                  <% } %>
+
+                  <% if (appointment.status === 'cancelled') { %>
+                    <form action="/patient/appointments/delete/<%= appointment._id %>" method="POST" style="display:inline;" onsubmit="return confirm('Are you sure you want to delete this appointment?')">
+                      <button type="submit" class="btn btn-danger btn-sm">Delete</button>
+                    </form>
+                  <% } %>
+                </div>
+              </div>
+            <% }) %>
+          <% } %>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <%- include('../layouts/footer') %>
+
+  <script>
+    function toggleMobileTopMenu() {
+      const menu = document.getElementById("mobileTopMenu");
+      const isVisible = !menu.classList.contains("d-none");
+      document.body.style.overflow = isVisible ? "auto" : "hidden";
+      menu.classList.toggle("d-none");
+    }
+  </script>
+</body>

@@ -1,0 +1,148 @@
+<%- include('../layouts/head') %>
+
+<style>
+  .appointment-section {
+    background-color: #f5faff;
+    min-height: 100vh;
+    padding: 40px 20px;
+    border-radius: 40px;
+  }
+
+  .btn-theme {
+    background-color: #00bcd4;
+    color: white;
+    font-weight: 600;
+    padding: 10px 24px;
+    border-radius: 0.5rem;
+  }
+
+  .btn-theme:hover {
+    background-color: #0097a7;
+  }
+
+  .checkmark-circle {
+    width: 120px;
+    height: 120px;
+    border-radius: 50%;
+    display: inline-block;
+    border: 4px solid #28a745;
+    position: relative;
+    margin-top: 20px;
+  }
+
+  .checkmark {
+    display: block;
+    transform-origin: center;
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 30px;
+    height: 60px;
+    border-right: 4px solid #28a745;
+    border-bottom: 4px solid #28a745;
+    transform: translate(-50%, -60%) rotate(45deg);
+    animation: draw-check 0.6s ease-out forwards;
+  }
+
+  @keyframes draw-check {
+    0% {
+      height: 0;
+      width: 0;
+      opacity: 0;
+    }
+    30% {
+      height: 0;
+      width: 30px;
+      opacity: 1;
+    }
+    60% {
+      height: 60px;
+      width: 30px;
+    }
+    100% {
+      height: 60px;
+      width: 30px;
+    }
+  }
+
+  @media (max-width: 767px) {
+    #mobileTopMenu {
+      z-index: 1050;
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      border-bottom-left-radius: 20px;
+      border-bottom-right-radius: 20px;
+    }
+  }
+</style>
+
+<body>
+<%- include('../layouts/navbar') %>
+
+<div class="container-fluid appointment-section">
+  <!-- Mobile Sidebar Button -->
+  <div class="d-md-none mb-3">
+    <button class="btn btn-info w-100" onclick="toggleMobileTopMenu()">☰ Doctors Menu</button>
+  </div>
+
+  <!-- Mobile Sidebar -->
+  <div id="mobileTopMenu" class="d-none bg-info text-white p-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <h5 class="mb-0">Doctors Menu</h5>
+      <button class="btn btn-sm btn-light" onclick="toggleMobileTopMenu()">×</button>
+    </div>
+    <ul class="list-unstyled fs-5">
+      <li class="mb-2"><a href="/patient/doctors" class="text-white text-decoration-none">All Doctors</a></li>
+      <li class="mb-2"><a href="/patient/doctors/available" class="text-white text-decoration-none">Available Doctors</a></li>
+      <li><a href="/patient/appointments/all" class="text-white text-decoration-none">Appointments</a></li>
+    </ul>
+  </div>
+
+  <div class="row g-0">
+    <!-- Sidebar -->
+    <nav class="col-md-3 d-none d-md-block bg-info text-white p-4"
+      style="border-top-left-radius: 20px; border-top-right-radius: 20px; min-height: 100vh;">
+      <h4 class="fw-bold mb-4">Doctors Menu</h4>
+      <ul class="list-unstyled fs-5">
+        <li class="mb-3"><a href="/patient/doctors" class="text-white text-decoration-none">All Doctors</a></li>
+        <li class="mb-3"><a href="/patient/doctors/available" class="text-white text-decoration-none">Available Doctors</a></li>
+        <li><a href="/patient/appointments/all" class="text-white text-decoration-none">Appointments</a></li>
+      </ul>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="col-md-9 ps-md-4">
+      <div class="text-center p-5" style="background: #ffffff; border-radius: 20px;">
+        <!-- ✅ Circle Animation -->
+        <div class="checkmark-circle">
+          <div class="background"></div>
+          <div class="checkmark draw"></div>
+        </div>
+
+        <!-- ✅ Text -->
+        <h2 class="mt-4 text-success">Appointment Booked Successfully!</h2>
+        <p class="mt-3 fs-5">A confirmation mail has been sent to your registered email address.</p>
+        <p class="text-muted">Please check your inbox for details. We look forward to seeing you at the clinic.</p>
+
+        <!-- ✅ Button -->
+        <div class="mt-4">
+          <a href="/patient/appointments/all" class="btn btn-theme">View My Appointments</a>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+
+<%- include('../layouts/footer') %>
+
+<script>
+  function toggleMobileTopMenu() {
+    const menu = document.getElementById("mobileTopMenu");
+    const isVisible = !menu.classList.contains("d-none");
+    document.body.style.overflow = isVisible ? "auto" : "hidden";
+    menu.classList.toggle("d-none");
+  }
+</script>
+</body>

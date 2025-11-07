@@ -1,0 +1,105 @@
+<%- include('../layouts/head') %>
+
+<body>
+  <%- include('../layouts/navbar') %>
+
+  <!-- Sidebar toggle for mobile -->
+  <button class="btn btn-info d-md-none m-3" onclick="toggleSidebar()">☰ Doctors Menu</button>
+
+  <div class="container-fluid" style="background-color: #f5faff; min-height: 100vh;">
+    <div class="row" style="min-height: 100vh;">
+      <!-- Sidebar -->
+      <div class="col-md-3 sidebar bg-info text-white p-4" id="sidebar">
+        <h4 class="fw-bold mb-4">Doctors Menu</h4>
+        <ul class="list-unstyled fs-5">
+          <li class="mb-3"><a href="/patient/doctors" class="text-white text-decoration-none">All Doctors</a></li>
+          <li class="mb-3"><a href="/patient/doctors/available" class="text-white text-decoration-none">Available Doctors</a></li>
+           <li><a href="/patient/appointments/all" class="text-white">Appointments</a>
+        </ul>
+      </div>
+
+      <!-- Main Content -->
+      <div class="col-md-9 content-area p-4">
+        <div class="modal-content border-0 shadow bg-white p-4">
+
+          <!-- Header -->
+          <h2 class="fw-bold text-center text-primary mb-4">Doctor Profile</h2>
+
+          <!-- Profile -->
+          <div class="d-flex flex-column flex-md-row align-items-center mb-4">
+            <div class="me-md-4 text-center">
+              <% if (doctor.profileimage) { %>
+                <img src="/<%= doctor.profileimage %>" class="rounded-circle border border-3"
+                  style="width: 120px; height: 120px; object-fit: cover;" alt="Doctor Image" />
+              <% } else { %>
+                <div class="rounded-circle bg-primary text-white d-flex justify-content-center align-items-center"
+                  style="width: 120px; height: 120px; font-size: 2rem;">
+                  <%= doctor.name?.charAt(0) || 'D' %>
+                </div>
+              <% } %>
+            </div>
+
+            <div>
+              <h3 class="fw-bold mb-0">Dr. <%= doctor.name %></h3>
+              <p class="text-secondary fs-5 mb-1"><%= doctor.specialization?.join(', ') || 'N/A' %></p>
+            </div>
+          </div>
+
+          <!-- Description -->
+          <div class="mb-4">
+            <p class="text-muted fs-5">
+              <strong>Dr. <%= doctor.name %></strong> is a highly experienced and compassionate medical professional
+              specializing in <%= doctor.specialization?.join(', ') || 'various fields' %>. Known for personalized care
+              and up-to-date practices, they are trusted for ethical and professional service.
+            </p>
+          </div>
+
+          <!-- Details -->
+          <div class="row g-4 fs-5">
+            <div class="col-md-6">
+              <p><strong>Email:</strong> <%= doctor.email %></p>
+              <p><strong>Phone:</strong> <%= doctor.phone %></p>
+              <p><strong>City:</strong> <%= doctor.city %></p>
+            </div>
+            <div class="col-md-6">
+              <p><strong>Experience:</strong> <%= doctor.experience || 1 %> years</p>
+              <p><strong>Medical Boards:</strong> <%= doctor.board?.join(', ') || 'N/A' %></p>
+            </div>
+          </div>
+
+          <!-- Static Reviews -->
+          <div class="card mt-4 shadow-sm p-4">
+            <h5 class="fw-bold text-primary mb-3">Patient Reviews</h5>
+
+            <% const reviews = [
+              { name: "Amit S.", comment: "Dr. {name} was very patient and understanding. Highly recommend!", rating: 5 },
+              { name: "Sneha R.", comment: "Excellent consultation and great experience.", rating: 4 },
+              { name: "Ravi K.", comment: "Clear communication and very friendly doctor.", rating: 5 }
+            ]; %>
+
+            <% reviews.forEach(review => { %>
+              <div class="border-bottom pb-3 mb-3">
+                <p class="mb-1"><strong><%= review.name %></strong></p>
+                <p class="mb-1 text-muted"><%= review.comment.replace('{name}', doctor.name) %></p>
+                <p class="text-warning mb-0">
+                  <% for (let i = 0; i < review.rating; i++) { %>
+                    <i class="fas fa-star"></i>
+                  <% } %>
+                </p>
+              </div>
+            <% }) %>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function toggleSidebar() {
+      const sidebar = document.getElementById("sidebar");
+      sidebar.classList.toggle("active");
+    }
+  </script>
+
+  <%- include('../layouts/footer') %>
+</body>

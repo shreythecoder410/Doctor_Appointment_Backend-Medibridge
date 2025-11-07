@@ -1,0 +1,236 @@
+<%- include('../doctorlayouts/head') %>
+
+    <style>
+        .appointments-section {
+            background-color: #f5faff;
+            min-height: 100vh;
+            padding: 40px 20px;
+            border-radius: 40px;
+        }
+
+        .appointments-card {
+            background: #ffffff;
+            padding: 30px;
+            border-radius: 16px;
+            box-shadow: 0 4px 16px rgba(0, 188, 212, 0.1);
+            margin-bottom: 20px;
+        }
+
+        .appointments-title {
+            font-size: 30px;
+            font-weight: 700;
+            color: #007c91;
+            margin-bottom: 20px;
+        }
+
+        table {
+            width: 100%;
+        }
+
+        th {
+            background-color: #00bcd4;
+            color: #fff;
+            text-align: left;
+            padding: 12px;
+        }
+
+        td {
+            padding: 12px;
+            border-bottom: 1px solid #e0f7fa;
+        }
+
+        .status-pill {
+            display: inline-block;
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .status-pending {
+            background-color: #ffc107;
+            color: #000;
+        }
+
+        .status-confirmed {
+            background-color: #17a2b8;
+            color: #fff;
+        }
+
+        .status-completed {
+            background-color: #28a745;
+            color: #fff;
+        }
+
+        .status-cancelled {
+            background-color: #dc3545;
+            color: #fff;
+        }
+    </style>
+
+    <body>
+        <%- include('../doctorlayouts/navbar') %>
+
+            <div class="container-fluid appointments-section">
+                <div class="row g-0 d-flex" style="min-height: 100vh;">
+
+                    <!-- Desktop Sidebar -->
+                    <nav class="col-md-3 d-none d-md-block bg-info text-white p-4"
+                        style="border-top-left-radius:20px; border-top-right-radius:20px; min-height:100vh;">
+                        <h4 class="fw-bold mb-4">Doctors Menu</h4>
+                        <ul class="list-unstyled fs-5">
+                            <li class="mb-3"><a href="/doctor/all-doctors"
+                                    class="text-white text-decoration-none">All Doctors</a></li>
+                            <li class="mb-3"><a href="/doctor/availability-create"
+                                    class="text-white text-decoration-none">Availability Create</a></li>
+                            <li class="mb-3"><a href="/doctor/availability-list"
+                                    class="text-white text-decoration-none">My Availabilities</a></li>
+                            <li class="mb-3"><a href="/doctor/appointments/all"
+                                    class="text-white text-decoration-none">Appointments</a></li>
+                                    <li class="mb-3"><a href="/doctor/appointments/todays" class="text-white text-decoration-none">Todays Appointments</a></li>
+                        </ul>
+                    </nav>
+
+                    <!-- Mobile Sidebar Toggle -->
+                    <div class="d-md-none p-3">
+                        <button class="btn btn-info w-100" onclick="toggleMobileTopMenu()">☰ Doctors Menu</button>
+                    </div>
+
+                    <!-- Mobile Sidebar Panel -->
+                    <div id="mobileTopMenu" class="d-none position-fixed top-0 start-0 w-100 bg-info text-white p-4"
+                        style="z-index:1050; border-bottom-left-radius:20px; border-bottom-right-radius:20px;">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <h5 class="mb-0">Doctors Menu</h5>
+                            <button class="btn btn-sm btn-light" onclick="toggleMobileTopMenu()">×</button>
+                        </div>
+                        <ul class="list-unstyled fs-5">
+                            <li class="mb-3"><a href="/doctor/all-doctors"
+                                    class="text-white text-decoration-none">All Doctors</a></li>
+                            <li class="mb-3"><a href="/doctor/availability-create"
+                                    class="text-white text-decoration-none">Availability Create</a></li>
+                            <li class="mb-3"><a href="/doctor/availability-list"
+                                    class="text-white text-decoration-none">My Availabilities</a></li>
+                            <li class="mb-3"><a href="/doctor/appointments/all"
+                                    class="text-white text-decoration-none">Appointments</a></li>
+                                    <li class="mb-3"><a href="/doctor/appointments/todays" class="text-white text-decoration-none">Todays Appointments</a></li>
+                        </ul>
+                    </div>
+
+                    <!-- Main Content -->
+                    <main class="col-md-9 ps-md-4">
+                        <div class="appointments-card">
+                            <h2 class="appointments-title">All <span style="color:#00bcd4">Appointments</span></h2>
+
+                            <!-- Flash messages -->
+                            <% if (success && success.length) { %>
+                                <div class="alert alert-success">
+                                    <%= success[0] %>
+                                </div>
+                                <% } %>
+                                    <% if (error && error.length) { %>
+                                        <div class="alert alert-danger">
+                                            <%= error[0] %>
+                                        </div>
+                                        <% } %>
+
+                                            <!-- Mark absent button -->
+                                            <div class="text-end mb-3">
+                                                <a href="/doctor/appointments/mark-absent" class="btn btn-danger">
+                                                    Mark Past Confirmed as Absent
+                                                </a>
+                                            </div>
+
+                                            <% if (appointments.length===0) { %>
+                                                <p>No appointments found.</p>
+                                                <% } else { %>
+                                                    <div class="table-responsive">
+                                                        <table>
+                                                            <thead>
+                                                                <tr>
+                                                                    <th>Patient Name</th>
+                                                                    <th>Email</th>
+                                                                    <th>Phone</th>
+                                                                    <th>Gender</th>
+                                                                    <th>Age</th>
+                                                                    <th>Date</th>
+                                                                    <th>Time Slot</th>
+                                                                    <th>Reason</th>
+                                                                    <th>Booked On</th>
+                                                                    <th>Status</th>
+                                                                    <th>Actions</th>
+                                                                </tr>
+                                                            </thead>
+                                                            <tbody>
+                                                                <% appointments.forEach(app=> { %>
+                                                                    <tr>
+                                                                        <td>
+                                                                            <%= app.patient.name %>
+                                                                        </td>
+                                                                        <td>
+                                                                            <%= app.patient.email %>
+                                                                        </td>
+                                                                        <td>
+                                                                            <%= app.patient.phone %>
+                                                                        </td>
+                                                                        <td>
+                                                                            <%= app.patient.gender %>
+                                                                        </td>
+                                                                        <td>
+                                                                            <%= app.patient.age %>
+                                                                        </td>
+                                                                        <td>
+                                                                            <%= new Date(app.date).toLocaleDateString()
+                                                                                %>
+                                                                        </td>
+                                                                        <td>
+                                                                            <%= app.timeSlot || app.time %>
+                                                                        </td>
+                                                                        <td>
+                                                                            <%= app.reason || '—' %>
+                                                                        </td>
+                                                                        <td>
+                                                                            <%= new Date(app.createdAt).toLocaleString()
+                                                                                %>
+                                                                        </td>
+                                                                        <td>
+                                                                            <span
+                                                                                class="status-pill status-<%= app.status %>">
+                                                                                <%= app.status %>
+                                                                            </span>
+                                                                        </td>
+                                                                        <td>
+                                                                            <% if (app.status==='pending' ) { %>
+                                                                                <a href="/doctor/appointments/confirm/<%= app._id %>"
+                                                                                    class="btn btn-sm btn-info">Confirm</a>
+                                                                                <% } %>
+                                                                                    <% if (app.status==='confirmed' ) {
+                                                                                        %>
+                                                                                        <a href="/doctor/appointments/complete/<%= app._id %>"
+                                                                                            class="btn btn-sm btn-success">Complete</a>
+                                                                                        <% } %>
+                                                                        </td>
+                                                                    </tr>
+                                                                    <% }) %>
+                                                            </tbody>
+
+                                                        </table>
+                                                    </div>
+                                                    <% } %>
+                        </div>
+                    </main>
+
+                </div>
+            </div>
+
+            <%- include('../doctorlayouts/footer') %>
+
+                <script>
+                    function toggleMobileTopMenu() {
+                        const menu = document.getElementById('mobileTopMenu');
+                        menu.classList.toggle('d-none');
+                        document.body.style.overflow = menu.classList.contains('d-none') ? 'auto' : 'hidden';
+                    }
+                </script>
+    </body>
+
+    </html>

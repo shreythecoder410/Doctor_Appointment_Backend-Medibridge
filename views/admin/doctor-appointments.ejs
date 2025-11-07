@@ -1,0 +1,69 @@
+<%- include('./partials/header', { title: 'Doctor Appointments' }) %>
+
+<div class="d-flex" style="height: 100vh;">
+  <%- include('./partials/sidebar', {
+    userType: 'admin',
+    user: user,
+    currentPage: '/admin/doctors',
+    sidebarItems: [
+      { title: 'Dashboard', href: '/admin/dashboard', icon: 'fas fa-tachometer-alt' },
+      { title: 'Patients', href: '/admin/patients', icon: 'fas fa-users' },
+      { title: 'Doctors', href: '/admin/doctors', icon: 'fas fa-user-md' },
+      { title: 'Appointments', href: '/admin/appointments', icon: 'fas fa-calendar' }
+    ]
+  }) %>
+
+  <div class="container py-5 bg-light overflow-auto">
+    <!-- Back Link -->
+    <div class="mb-3">
+      <a href="/admin/doctors" class="text-decoration-none text-primary fw-bold">
+        <i class="fas fa-arrow-left me-1"></i> Back to Doctors
+      </a>
+    </div>
+
+    <!-- Heading -->
+    <h2 class="fw-bold mb-4 text-center text-primary">Doctor Appointments</h2>
+
+    <% ['pending', 'confirmed', 'completed', 'cancelled'].forEach(status => { %>
+      <% if (statusMap[status] && statusMap[status].length > 0) { %>
+        <div class="card shadow-sm border-0 mb-5 p-4">
+          <h4 class="fw-bold text-capitalize text-<%= status === 'cancelled' ? 'danger' : status === 'completed' ? 'success' : 'primary' %>">
+            <%= status %> Appointments
+          </h4>
+          <div class="table-responsive mt-3">
+            <table class="table table-bordered bg-white">
+              <thead class="table-light">
+                <tr>
+                  <th>Date</th>
+                  <th>Time Slot</th>
+                  <th>Reason</th>
+                  <th>Patient Name</th>
+                  <th>Email</th>
+                  <th>Phone</th>
+                </tr>
+              </thead>
+              <tbody>
+                <% statusMap[status].forEach(appointment => { %>
+                  <tr>
+                    <td><%= new Date(appointment.date).toLocaleDateString() %></td>
+                    <td><%= appointment.timeSlot %></td>
+                    <td><%= appointment.reason %></td>
+                    <td><%= appointment.patient.name %></td>
+                    <td><%= appointment.patient.email %></td>
+                    <td><%= appointment.patient.phone %></td>
+                  </tr>
+                <% }) %>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      <% } %>
+    <% }) %>
+
+    <% if (!Object.values(statusMap).some(arr => arr.length > 0)) { %>
+      <div class="alert alert-info">No appointments found for this doctor.</div>
+    <% } %>
+  </div>
+</div>
+
+<%- include('./partials/footer') %>

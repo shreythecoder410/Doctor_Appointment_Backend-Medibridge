@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<%- include('./doctorlayouts/head') %>
+
+<style>
+  .service-section {
+    background-color: #ffffff;
+    padding: 80px 0;
+  }
+
+  .service-title {
+    font-size: 36px;
+    font-weight: bold;
+    color: #00bcd4;
+    margin-bottom: 40px;
+    text-align: center;
+  }
+.service-card {
+  background: #fff;
+  border-radius: 12px;
+  padding: 20px;
+  box-shadow: 0 4px 12px rgba(0, 188, 212, 0.1);
+  transition: all 0.3s ease-in-out;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between; /* makes bottom spacing even */
+  align-items: center; /* centers horizontal children */
+  height: 100%;
+  text-align: center;
+}
+
+
+  .service-card img {
+    border-radius: 8px;
+    max-height: 160px;
+    object-fit: cover;
+    width: 100%;
+    margin-bottom: 15px;
+  }
+
+  .care_text {
+    font-size: 22px;
+    color: #007c91;
+    font-weight: 600;
+    margin-bottom: 10px;
+  }
+
+  .treatment_text {
+    font-size: 15px;
+    color: #555;
+    margin-bottom: 20px;
+  }
+
+  .readmore_bt {
+  margin-top: auto;
+  display: flex;
+  justify-content: center;
+  width: 100%;
+}
+
+
+  .readmore_bt a {
+  background-color: #00bcd4;
+  color: white;
+  padding: 8px 20px;
+  border-radius: 6px;
+  text-decoration: none;
+  font-weight: 500;
+  display: inline-block;
+  margin: 0 auto;
+}
+
+  .readmore_bt a:hover {
+    background-color: #0097a7;
+  }
+</style>
+
+<body>
+  <%- include('./doctorlayouts/navbar') %>
+
+  <!-- services section start -->
+  <div class="service-section">
+    <div class="container">
+      <h1 class="service-title">Our Medical Services</h1>
+      <div class="row g-4">
+        <!-- Service 1 -->
+        <div class="col-lg-3 col-md-6 col-sm-12">
+          <div class="service-card">
+            <img src="/images/Cardiology_image.jpg" alt="Cardiology">
+            <h2 class="care_text">Cardiology</h2>
+            <p class="treatment_text">Comprehensive heart care including ECG, angiography & hypertension treatment.</p>
+            <div class="readmore_bt"><a href="#">Read More</a></div>
+          </div>
+        </div>
+
+        <!-- Service 2 -->
+        <div class="col-lg-3 col-md-6 col-sm-12">
+          <div class="service-card">
+            <img src="/images/neurology_image.avif" alt="Neurology">
+            <h2 class="care_text">Neurology</h2>
+            <p class="treatment_text">Treatment for stroke, epilepsy, migraines & neuro diagnostics.</p>
+            <div class="readmore_bt"><a href="#">Read More</a></div>
+          </div>
+        </div>
+
+        <!-- Service 3 -->
+        <div class="col-lg-3 col-md-6 col-sm-12">
+          <div class="service-card">
+            <img src="/images/dermatology_image.avif" alt="Dermatology">
+            <h2 class="care_text">Dermatology</h2>
+            <p class="treatment_text">Acne, allergy & cosmetic skin treatments by experienced dermatologists.</p>
+            <div class="readmore_bt"><a href="#">Read More</a></div>
+          </div>
+        </div>
+
+        <!-- Service 4 -->
+        <div class="col-lg-3 col-md-6 col-sm-12">
+          <div class="service-card">
+            <img src="/images/orthopedics_image.jpg" alt="Orthopedics">
+            <h2 class="care_text">Orthopedics</h2>
+            <p class="treatment_text">Bone, joint, arthritis & fracture care with physiotherapy support.</p>
+            <div class="readmore_bt"><a href="#">Read More</a></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <!-- services section end -->
+
+  <%- include('./doctorlayouts/footer') %>
+</body>
+
+</html>

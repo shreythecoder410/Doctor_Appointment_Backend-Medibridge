@@ -1,0 +1,89 @@
+<%- include('./partials/header', { title:  "Appointments Details" }) %>
+
+<div class="d-flex" style="height: 100vh;">
+  <%- include('./partials/sidebar', {
+    userType: 'admin',
+    user: user,
+    currentPage: '/admin/appointments/all',
+    sidebarItems: [
+      { title: 'Dashboard', href: '/admin/dashboard', icon: 'fas fa-tachometer-alt' },
+      { title: 'Patients', href: '/admin/patients', icon: 'fas fa-users' },
+      { title: 'Doctors', href: '/admin/doctors', icon: 'fas fa-user-md' },
+      { title: 'Appointments', icon: 'fas fa-calendar', href: '#', dropdown: true, children: [
+        { title: 'All Appointments', href: '/admin/appointments/all' },
+        { title: "Today's Appointments", href: '/admin/appointments/today' }
+      ]}
+    ]
+  }) %>
+
+            <div class="flex-fill overflow-auto bg-light">
+                <div class="container py-4">
+                    <div class="card shadow-sm">
+                        <div class="card-header bg-primary text-white">
+                            <h4 class="mb-0">Appointment Details</h4>
+                        </div>
+                        <div class="card-body">
+                            <h5 class="text-primary mb-3">Patient Information</h5>
+                            <p><strong>Name:</strong>
+                                <%= appointment.patient.name %>
+                            </p>
+                            <p><strong>Email:</strong>
+                                <%= appointment.patient.email %>
+                            </p>
+                            <p><strong>Phone:</strong>
+                                <%= appointment.patient.phone %>
+                            </p>
+
+                            <hr>
+
+                            <h5 class="text-primary mb-3">Doctor Information</h5>
+                            <p><strong>Name:</strong>
+                                <%= appointment.doctor.name %>
+                            </p>
+                            <p><strong>Email:</strong>
+                                <%= appointment.doctor.email %>
+                            </p>
+                            <p><strong>Specialty:</strong>
+                                <%= appointment.doctor.specialty.join(", ") %></p>
+
+      <hr>
+
+      <h5 class=" text-primary mb-3">Appointment Information</h5>
+                                    <p><strong>Date:</strong>
+                                        <% if (appointment.date) { %>
+                                            <%= new Date(appointment.date).toLocaleDateString('en-IN', { day: '2-digit'
+                                                , month: 'short' , year: 'numeric' }) %>
+                                                <% } else { %>N/A<% } %>
+                                    </p>
+
+                                    <p><strong>Time:</strong>
+                                        <%= appointment.timeSlot || 'N/A' %>
+                                    </p>
+                                    <p><strong>Reason:</strong>
+                                        <%= appointment.reason || '-' %>
+                                    </p>
+                                    <p><strong>Status:</strong>
+                                        <span class="badge 
+    <%= appointment.status === 'pending' ? 'bg-warning text-dark' :
+         appointment.status === 'confirmed' ? 'bg-info text-dark' :
+         appointment.status === 'completed' ? 'bg-success' :
+         'bg-danger' %>">
+                                            <%= appointment.status %>
+                                        </span>
+                                    </p>
+
+                                    <hr>
+
+                                    <div class="text-end">
+                                        <a href="/admin/appointments/all" class="btn btn-outline-primary">
+                                            <i class="fas fa-arrow-left me-1"></i> Back to All Appointments
+                                        </a>
+                                    </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+    </div>
+
+    <%- include('./partials/footer') %>

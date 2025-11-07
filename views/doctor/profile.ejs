@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html>
+
+<%- include('./doctorlayouts/head') %>
+
+    <style>
+        .modal.fade .modal-dialog {
+            transform: translateY(-100px);
+            transition: transform 0.4s ease-out;
+        }
+
+        .modal.show .modal-dialog {
+            transform: translateY(0);
+        }
+
+        .section-heading {
+            font-size: 28px;
+            font-weight: bold;
+            color: #004f67;
+            border-left: 5px solid #00BCD4;
+            padding-left: 15px;
+            margin-bottom: 25px;
+        }
+
+        .edit-btn {
+            background-color: #00BCD4;
+            border: none;
+            color: white;
+            font-weight: 500;
+            transition: background-color 0.3s ease;
+        }
+
+        .edit-btn:hover {
+            background-color: #0097a7;
+        }
+
+        .modal-content {
+            border-radius: 10px;
+            border: none;
+            box-shadow: 0 10px 25px rgba(0, 188, 212, 0.3);
+        }
+
+        .modal-header {
+            background-color: #00BCD4;
+            color: white;
+            border-bottom: none;
+            border-top-left-radius: 10px;
+            border-top-right-radius: 10px;
+        }
+
+        .modal-footer {
+            border-top: none;
+        }
+
+        .form-control:focus {
+            box-shadow: none;
+            border-color: #00BCD4;
+        }
+
+        .btn-success {
+            background-color: #00BCD4;
+            border: none;
+        }
+
+        .btn-success:hover {
+            background-color: #0097a7;
+        }
+    </style>
+
+    <body>
+        <%- include('./doctorlayouts/navbar') %>
+
+           <div class="container py-5">
+  <div class="row justify-content-center">
+    <div class="col-md-8">
+      <div class="card shadow-lg border-0">
+        <div class="card-body">
+          <div class="d-flex justify-content-between align-items-center mb-4">
+            <h4 class="section-heading mb-0">Doctor Profile</h4>
+            <button class="btn btn-sm btn-outline-primary edit-btn" data-toggle="modal" data-target="#editModal">
+              <i class="fa fa-edit"></i> Edit Profile
+            </button>
+          </div>
+
+          <div class="row">
+            <div class="col-md-4 text-center mb-3">
+              <% if (profileimage) { %>
+                <img src="/<%= profileimage %>" alt="Profile Image" class="profile-img mb-2 rounded-circle img-thumbnail" style="width: 150px; height: 150px; object-fit: cover;">
+              <% } else { %>
+                <img src="https://cdn-icons-png.flaticon.com/512/149/149071.png" class="profile-img mb-2 rounded-circle img-thumbnail" style="width: 150px; height: 150px; object-fit: cover;" alt="Default">
+              <% } %>
+            </div>
+
+            <div class="col-md-8">
+              <table class="table table-borderless">
+                <tbody>
+                  <tr>
+                    <th>Full Name:</th>
+                    <td>Dr. <%= doctor.name %></td>
+                  </tr>
+                  <tr>
+                    <th>Email:</th>
+                    <td><%= doctor.email %></td>
+                  </tr>
+                  <tr>
+                    <th>Phone:</th>
+                    <td><%= doctor.phone %></td>
+                  </tr>
+                  <tr>
+                    <th>Specialization:</th>
+                    <td><%= doctor.specialization %></td>
+                  </tr>
+                  <tr>
+                    <th>Experience:</th>
+                    <td><%= doctor.experience %> years</td>
+                  </tr>
+                </tbody>
+              </table>
+
+              <!-- Change Password Button -->
+              <div class="mt-4 text-end">
+                <a href="/doctor/update-password" class="btn btn-warning btn-sm">
+                  <i class="fa fa-lock mr-1"></i> Change Password
+                </a>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- Edit Profile Modal -->
+      <div class="modal fade" id="editModal" tabindex="-1" aria-labelledby="editModalLabel" aria-hidden="true">
+        <div class="modal-dialog">
+          <form action="/doctor/edit-profile" method="POST" enctype="multipart/form-data" class="modal-content">
+            <div class="modal-header">
+              <h5 class="modal-title" id="editModalLabel">Edit Profile</h5>
+              <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+              <div class="mb-3">
+                <label for="newname" class="form-label">New Name</label>
+                <input type="text" class="form-control" name="Newname" id="newname" value="<%= doctor.name %>" required>
+              </div>
+              <div class="mb-3">
+                <label for="newphone" class="form-label">New Phone</label>
+                <input type="text" class="form-control" name="newphone" id="newphone" value="<%= doctor.phone %>" required>
+              </div>
+              <div class="mb-3">
+                <label for="profileimage" class="form-label">Profile Image</label>
+                <input type="file" class="form-control" name="profileimage" id="profileImage">
+              </div>
+              <input type="hidden" name="email" value="<%= doctor.email %>">
+            </div>
+            <div class="modal-footer">
+              <button type="submit" class="btn btn-success">Save Changes</button>
+              <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+            </div>
+          </form>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+
+            <%- include('./doctorlayouts/footer') %>

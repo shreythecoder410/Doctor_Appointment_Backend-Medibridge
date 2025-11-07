@@ -1,0 +1,258 @@
+<%- include('../layouts/head') %>
+
+    <style>
+        .doctor-card {
+            border: 1px solid #e0f7fa;
+            border-radius: 1rem;
+            transition: box-shadow 0.3s ease;
+            background-color: #ffffff;
+            position: relative;
+        }
+
+        .doctor-card:hover {
+            box-shadow: 0 4px 16px rgba(0, 188, 212, 0.2);
+        }
+
+        .doctor-image {
+            height: 180px;
+            object-fit: cover;
+            border-top-left-radius: 1rem;
+            border-top-right-radius: 1rem;
+        }
+
+        .doctor-title {
+            font-size: 1.1rem;
+            color: #007c91;
+        }
+
+        .badge-session {
+            background-color: #e0f7fa;
+            color: #007c91;
+            font-size: 0.75rem;
+            margin-right: 5px;
+            padding: 0.4em 0.6em;
+            cursor: pointer;
+            position: relative;
+            display: inline-block;
+        }
+
+        .badge-session-container {
+            position: relative;
+            display: inline-block;
+        }
+
+        .slot-popup {
+            position: absolute;
+            top: 120%;
+            left: 0;
+            z-index: 999;
+            width: max-content;
+            min-width: 160px;
+            background-color: #ffffff;
+            border: 1px solid #b2ebf2;
+            border-radius: 0.5rem;
+            padding: 0.5rem;
+            box-shadow: 0 0 8px rgba(0, 0, 0, 0.1);
+            margin-top: 0.25rem;
+        }
+
+        .form-select-sm {
+            font-size: 0.9rem;
+            padding: 0.3rem 0.75rem;
+        }
+
+        .btn-theme {
+            background-color: #00bcd4;
+            color: #fff;
+            border: none;
+        }
+
+        .btn-theme:hover {
+            background-color: #0097a7;
+        }
+
+        .section-heading {
+            font-weight: 600;
+            color: #007c91;
+        }
+    </style>
+
+    <body>
+        <%- include('../layouts/navbar') %>
+
+            <div class="container-fluid" style="background-color: #f5faff; min-height: 100vh; border-radius: 90px;">
+                <div class=" row" style="min-height: 100vh;">
+                <!-- Sidebar -->
+                <nav class="col-md-3 sidebar bg-info text-white p-4 d-none d-md-block">
+                    <h4 class="fw-bold mb-4">Doctors Menu</h4>
+                    <ul class="list-unstyled fs-5">
+                        <li class="mb-3"><a href="/patient/doctors" class="text-white text-decoration-none">All
+                                Doctors</a></li>
+                        <li class="mb-3"><a href="/patient/doctors/available"
+                                class="text-white text-decoration-none">Available Doctors</a></li>
+                         <li><a href="/patient/appointments/all" class="text-white">Appointments</a>
+                    </ul>
+                </nav>
+
+                <!-- Mobile Sidebar Toggle -->
+                <div class="d-md-none p-3">
+                    <button class="btn btn-info"
+                        onclick="document.getElementById('mobileSidebar').classList.toggle('d-none')">
+                        ☰ Doctors Menu
+                    </button>
+                    <div id="mobileSidebar" class="bg-info text-white p-3 mt-2 rounded d-none">
+                        <ul class="list-unstyled fs-5">
+                            <li class="mb-2"><a href="/patient/doctors" class="text-white text-decoration-none">All
+                                    Doctors</a></li>
+                            <li class="mb-2"><a href="/patient/doctors/available"
+                                    class="text-white text-decoration-none">Available Doctors</a></li>
+                            <li><a href="/patient/appointments" class="text-white text-decoration-none">Book
+                                    Appointments</a></li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Main Content -->
+                <main class="col-md-9 p-4">
+                    <h2 class="section-heading mb-4" style="font-size: 35px;">Find Available Doctors</h2>
+
+                    <!-- Filter Form -->
+                    <!-- Filter Form -->
+                    <form method="GET" class="row g-2 mb-4 align-items-end">
+                        <div class="col-md-4">
+                            <label class="form-label fw-semibold">Specialization</label>
+                            <select name="specialization" class="form-select form-select-sm">
+                                <option value="">All Specializations</option>
+                                <% (filters.specializations || []).forEach(spec=> { %>
+                                    <option value="<%= spec %>" <%=selectedSpecialization===spec ? "selected" : "" %>>
+                                        <%= spec %>
+                                    </option>
+                                    <% }) %>
+                            </select>
+                        </div>
+
+                        <div class="col-md-4">
+                            <label class="form-label fw-semibold">City</label>
+                            <select name="city" class="form-select form-select-sm">
+                                <option value="">All Cities</option>
+                                <% (filters.cities || []).forEach(city=> { %>
+                                    <option value="<%= city %>" <%=selectedCity===city ? "selected" : "" %>><%= city %>
+                                    </option>
+                                    <% }) %>
+                            </select>
+                        </div>
+
+                        <div class="col-md-4 d-flex align-items-end gap-3">
+                            <button type="submit" class="btn btn-theme btn-sm px-4 py-1">Filter</button>
+                            <a href="/patient/doctors/available"
+                                class="btn btn-outline-secondary btn-sm px-4 py-1">Reset</a>
+                        </div>
+                    </form>
+
+
+                    <!-- Doctor Cards -->
+                    <div class="row">
+                        <% doctors.forEach((entry, index)=> {
+                            const doc = entry.doctor;
+                            const day = entry.day;
+                            const location = entry.location;
+                            const sessions = entry.sessions;
+                            %>
+                            <div class="col-md-6 col-lg-4 mb-4">
+                                <div class="card doctor-card h-100">
+                                    <% if (doc.profileimage) { %>
+                                        <img src="/<%= doc.profileimage %>" class="doctor-image w-100" />
+                                        <% } else { %>
+                                            <img src="https://cdn-icons-png.flaticon.com/512/149/149071.png"
+                                                class="doctor-image w-100" />
+                                            <% } %>
+                                                <div class="card-body p-3">
+                                                    <h5 class="doctor-title" style="font-weight: 600;">Dr. <%= doc.name
+                                                            %>
+                                                    </h5>
+                                                    <p class="text-muted mb-1">
+                                                        <%= Array.isArray(doc.specialization) ?
+                                                            doc.specialization.join(", ") : doc.specialization %></p>
+                  <p class=" mb-1"><strong>City:</strong>
+                                                            <%= doc.city %>
+                                                    </p>
+                                                    <p class="mb-1"><strong>Phone:</strong>
+                                                        <%= doc.phone %>
+                                                    </p>
+                                                    <p class="mb-1"><strong>Location:</strong>
+                                                        <%= location %>
+                                                    </p>
+                                                    <p class="mb-1"><strong>Day:</strong>
+                                                        <%= day %>
+                                                    </p>
+                                                    <div class="mb-2 d-flex align-items-center flex-wrap gap-2">
+                                                        <strong class="me-2">Sessions:</strong>
+                                                        <% sessions.forEach((sess, sessIndex)=> {
+                                                            const popupId = `slots-${index}-${sessIndex}`;
+                                                            %>
+                                                            <span class="badge-session-container position-relative">
+                                                                <span class="badge badge-session"
+                                                                    onclick='toggleSlotPopup("<%= popupId %>")'>
+                                                                    <%= sess.tag %>
+                                                                </span>
+                                                                <div id="<%= popupId %>" class="slot-popup"
+                                                                    style="display: none;">
+                                                                    <% if (sess.times && sess.times.length) { %>
+                                                                        <% sess.times.forEach(time=> { %>
+                                                                            <div class="text-dark small mb-1">
+                                                                                <i class="bi bi-clock me-1"></i>
+                                                                                <%= time %>
+                                                                            </div>
+                                                                            <% }) %>
+                                                                                <% } else { %>
+                                                                                    <div class="text-muted small">No
+                                                                                        time slots</div>
+                                                                                    <% } %>
+                                                                </div>
+                                                            </span>
+                                                            <% }) %>
+                                                    </div>
+
+                                                    <a href="/patient/appointments/<%= entry._id %>"
+                                                        class="btn btn-theme btn-sm w-100 mt-2">
+                                                        Book Appointment
+                                                    </a>
+
+                                                </div>
+                                </div>
+                            </div>
+                            <% }) %>
+                    </div>
+
+                    <% if (doctors.length===0) { %>
+                        <div class="alert alert-warning text-center mt-4">No doctors found for the selected filters.
+                        </div>
+                        <% } %>
+                </main>
+            </div>
+            </div>
+
+            <%- include('../layouts/footer') %>
+
+                <script>
+                    function toggleSlotPopup(id) {
+                        // Close all others first
+                        document.querySelectorAll('.slot-popup').forEach(el => {
+                            if (el.id !== id) el.style.display = 'none';
+                        });
+
+                        const popup = document.getElementById(id);
+                        if (popup) {
+                            popup.style.display = (popup.style.display === 'none' || popup.style.display === '') ? 'block' : 'none';
+                        }
+                    }
+
+                    // Hide on outside click
+                    document.addEventListener('click', function (e) {
+                        if (!e.target.closest('.badge-session-container')) {
+                            document.querySelectorAll('.slot-popup').forEach(el => el.style.display = 'none');
+                        }
+                    });
+                </script>
+
+    </body>

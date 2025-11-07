@@ -1,0 +1,92 @@
+<%- include('./partials/header', { title: 'Patient Details' }) %>
+
+<div class="d-flex" style="height: 100vh;">
+  <%- include('./partials/sidebar', { 
+      userType: 'admin', 
+      user: user, 
+      currentPage: '/admin/patients',
+      sidebarItems: [
+        { title: 'Dashboard', href: '/admin/dashboard', icon: 'fas fa-tachometer-alt' },
+        { title: 'Patients', href: '/admin/patients', icon: 'fas fa-users' },
+        { title: 'Doctors', href: '/admin/doctors', icon: 'fas fa-user-md' },
+        { title: 'Appointments', href: '/admin/appointments', icon: 'fas fa-calendar' }
+      ]
+  }) %>
+
+  <div class="flex-fill overflow-auto bg-light">
+    <div class="p-4">
+
+      <a href="/admin/patients" class="btn btn-secondary mb-4">
+        ← Back to Patients
+      </a>
+
+      <div class="card shadow-sm mb-4">
+        <div class="card-body d-flex align-items-center">
+          <% if (patient.image) { %>
+            <img src="/<%= patient.image %>" class="rounded-circle me-3" style="width: 80px; height: 80px; object-fit: cover;" />
+          <% } else { %>
+            <div class="bg-primary text-white rounded-circle d-flex align-items-center justify-content-center me-3" style="width: 80px; height: 80px;">
+              <span class="fs-4 fw-bold"><%= patient.name.charAt(0) %></span>
+            </div>
+          <% } %>
+          <div>
+            <h4 class="mb-1"><%= patient.name %></h4>
+            <p class="text-muted mb-0"><%= patient.email %></p>
+            <p class="text-muted mb-0">📞 <%= patient.phone %></p>
+          </div>
+        </div>
+      </div>
+
+      <div class="card shadow-sm">
+        <div class="card-header bg-white">
+          <h5 class="mb-0">Upcoming Appointments</h5>
+        </div>
+        <div class="card-body">
+          <% if (upcomingAppointments.length === 0) { %>
+            <p class="text-muted">No upcoming appointments.</p>
+          <% } else { %>
+            <div class="table-responsive">
+              <table class="table table-bordered align-middle">
+                <thead class="table-light">
+                  <tr>
+                    <th>Doctor</th>
+                    <th>Specialization</th>
+                    <th>Date</th>
+                    <th>Time</th>
+                    <th>Status</th>
+                    <th>Doctor Verified</th>
+                    <th>Doctor Approved</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <% upcomingAppointments.forEach(app => { %>
+                    <tr>
+                      <td><%= app.doctorName %></td>
+                      <td><%= app.specialization.join(", ") %></td>
+                      <td><%= app.date %></td>
+                      <td><%= app.time %></td>
+                      <td><span class="badge bg-info"><%= app.status %></span></td>
+                      <td>
+                        <span class="badge bg-<%= app.isVerified ? 'success' : 'secondary' %>">
+                          <%= app.isVerified ? 'Yes' : 'No' %>
+                        </span>
+                      </td>
+                      <td>
+                        <span class="badge bg-<%= app.isApproved ? 'success' : 'danger' %>">
+                          <%= app.isApproved ? 'Yes' : 'No' %>
+                        </span>
+                      </td>
+                    </tr>
+                  <% }); %>
+                </tbody>
+              </table>
+            </div>
+          <% } %>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<%- include('./partials/footer') %>
